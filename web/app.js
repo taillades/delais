@@ -31,6 +31,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-CH", {
 document.addEventListener("click", handleClick);
 document.addEventListener("submit", handleSubmit);
 document.addEventListener("keydown", handleKeydown);
+document.addEventListener("input", handleSearchInput);
 
 void init();
 
@@ -819,7 +820,7 @@ function renderQuestion(prompt) {
   const promptIndex = visiblePrompts.findIndex((entry) => entry.id === prompt.id);
   const shortcutCopy =
     prompt.type === "single_choice" || prompt.type === "boolean"
-      ? "Use number keys for fast selection."
+      ? "Use shortcut keys for fast selection."
       : "Press Enter to continue.";
 
   appEl.innerHTML = `
@@ -851,9 +852,12 @@ function renderQuestion(prompt) {
 
 function renderPromptControl(prompt) {
   if (prompt.type === "single_choice") {
+    const options = prompt.options || [];
+    const showSearch = options.length >= 5;
     return `
-      <div class="option-grid">
-        ${(prompt.options || [])
+      ${showSearch ? '<input class="search-field" id="option-search" type="text" placeholder="Filter options\u2026" autocomplete="off" />' : ""}
+      <div class="option-grid" id="option-grid">
+        ${options
           .map((option, index) => {
             const currentValue = state.answers[prompt.id];
             const isActive =
@@ -866,7 +870,7 @@ function renderPromptControl(prompt) {
                 data-prompt-id="${prompt.id}"
                 data-value="${escapeAttribute(option.value)}"
               >
-                <span class="option-index">${index + 1}</span>
+                <span class="option-index">${shortcutLabel(index)}</span>
                 <span class="option-label">${escapeHtml(option.label)}</span>
                 <span class="option-arrow">→</span>
               </button>
@@ -895,7 +899,7 @@ function renderPromptControl(prompt) {
                 data-prompt-id="${prompt.id}"
                 data-value="${option.value}"
               >
-                <span class="option-index">${index + 1}</span>
+                <span class="option-index">${shortcutLabel(index)}</span>
                 <span class="option-label">${option.label}</span>
                 <span class="option-arrow">→</span>
               </button>
@@ -1077,6 +1081,10 @@ function render() {
 
   if (currentPrompt) {
     renderQuestion(currentPrompt);
+    const searchField = document.getElementById("option-search");
+    if (searchField) {
+      searchField.focus();
+    }
     return;
   }
 
@@ -1161,11 +1169,11 @@ function handleKeydown(event) {
     return;
   }
 
-  if (!/^[1-9]$/.test(event.key)) {
+  const index = shortcutToIndex(event.key);
+  if (index < 0) {
     return;
   }
 
-  const index = Number(event.key) - 1;
   if (prompt.type === "boolean") {
     const booleanOptions = ["true", "false"];
     if (booleanOptions[index] !== undefined) {
@@ -1174,10 +1182,51 @@ function handleKeydown(event) {
     return;
   }
 
-  const option = (prompt.options || [])[index];
-  if (option) {
-    setAnswer(prompt.id, option.value);
+  const grid = document.getElementById("option-grid");
+  const visibleButtons = grid
+    ? [...grid.querySelectorAll('.option-button')].filter((b) => b.style.display !== "none")
+    : [];
+
+  const button = visibleButtons[index];
+  if (button) {
+    setAnswer(button.dataset.promptId, button.dataset.value);
   }
+}
+
+function handleSearchInput(event) {
+  if (!event.target.matches("#option-search")) {
+    return;
+  }
+
+  const query = event.target.value.toLowerCase().trim();
+  const grid = document.getElementById("option-grid");
+  if (!grid) {
+    return;
+  }
+
+  const buttons = grid.querySelectorAll(".option-button");
+  let visibleIndex = 0;
+  for (const button of buttons) {
+    const label = button.querySelector(".option-label").textContent.toLowerCase();
+    const visible = !query || label.includes(query);
+    button.style.display = visible ? "" : "none";
+    if (visible) {
+      button.querySelector(".option-index").textContent = shortcutLabel(visibleIndex);
+      visibleIndex++;
+    }
+  }
+}
+
+function shortcutLabel(index) {
+  if (index < 9) return String(index + 1);
+  return String.fromCharCode(97 + index - 9);
+}
+
+function shortcutToIndex(key) {
+  if (/^[1-9]$/.test(key)) return Number(key) - 1;
+  const code = key.toLowerCase().charCodeAt(0);
+  if (code >= 97 && code <= 122) return 9 + code - 97;
+  return -1;
 }
 
 function escapeHtml(value) {

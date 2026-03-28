@@ -71,6 +71,16 @@ coverage_inventory:
     provisions:
       - "Dispositions finales 2002: review of certain internments within 12 months from entry into force."
       - "Dispositions finales 2002: cantons to create certain facilities within 10 years from entry into force."
+  timing_articles_not_yet_normalized:
+    notes:
+      - These provisions contain time language in the Penal Code but do not yet map cleanly to the current document-to-case-to-deadline questionnaire.
+      - Most of them are execution-mode thresholds, transitional rules, or open-ended duties rather than a concrete deadline date a user would compute.
+    provisions:
+      - "Arts. 77a to 78: execution-mode thresholds and the one-week cap for initial cellular isolation."
+      - "Art. 92a: information duties triggered 'sans delai' without a computable statutory end date."
+      - "Art. 354 and related data-processing provisions: retention and erasure timing for identification systems."
+      - "Art. 382: grace-renewal delay determined case by case by the competent authority."
+      - "Art. 390: transitional complaint-delay rules that depend on old versus new law."
 
 facts:
   - id: trigger_type
