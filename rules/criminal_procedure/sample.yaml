@@ -1,0 +1,3279 @@
+version: 4
+domain: penal_code
+
+source_document:
+  title: Code penal suisse du 21 decembre 1937
+  citation: SR 311.0
+  state_date: "2026-01-01"
+  pdf_path: docs/code-penal.pdf
+
+scope_notes:
+  - Draft ruleset extracted from explicit time-bound provisions found in the Swiss Penal Code PDF.
+  - This file does not cover most document-response deadlines governed by the Swiss Criminal Procedure Code.
+  - Several provisions define a range chosen by the authority or the judge, so the YAML models both the legal range and the selected value that must be entered by the user.
+
+coverage_inventory:
+  complaint_language_articles:
+    notes:
+      - These articles contain complaint-based prosecution language and generally route through the generic art. 31 complaint window, subject to each article's own exceptions and public-prosecution carveouts.
+      - Not every article below is complaint-only in every paragraph; this list is an extraction aid for further normalization.
+    articles:
+      - "123"
+      - "125"
+      - "126"
+      - "137"
+      - "138"
+      - "139"
+      - "141bis"
+      - "142"
+      - "143"
+      - "143bis"
+      - "144"
+      - "144bis"
+      - "145"
+      - "146"
+      - "147"
+      - "149"
+      - "150"
+      - "150bis"
+      - "151"
+      - "158"
+      - "160"
+      - "162"
+      - "165"
+      - "172ter"
+      - "173"
+      - "174"
+      - "177"
+      - "179"
+      - "179bis"
+      - "179ter"
+      - "179quater"
+      - "179septies"
+      - "179novies"
+      - "179decies"
+      - "180"
+      - "181b"
+      - "186"
+      - "194"
+      - "197a"
+      - "198"
+      - "217"
+      - "220"
+      - "254"
+      - "321"
+      - "322bis"
+      - "325quater"
+  historical_transition_rules:
+    notes:
+      - The final transitional provisions in the PDF contain historical deadlines that were tied to the entry into force of prior amendments.
+      - They are not modeled as active trigger types because their operational windows have already expired.
+    provisions:
+      - "Dispositions finales 2002: review of certain internments within 12 months from entry into force."
+      - "Dispositions finales 2002: cantons to create certain facilities within 10 years from entry into force."
+
+facts:
+  - id: trigger_type
+    type: enum
+  - id: knowledge_of_offender_date
+    type: date
+  - id: second_cantonal_judgment_date
+    type: date
+  - id: payment_order_date
+    type: date
+  - id: authority_selected_payment_months
+    type: integer
+  - id: immediate_payment_required
+    type: boolean
+  - id: enforceable_judgment_notification_date
+    type: date
+  - id: judge_selected_probation_years
+    type: integer
+  - id: original_probation_years
+    type: integer
+  - id: extension_order_date
+    type: date
+  - id: relationship_context
+    type: enum
+  - id: relationship_end_date
+    type: date
+  - id: suspension_order_date
+    type: date
+  - id: measure_kind
+    type: enum
+  - id: release_date
+    type: date
+  - id: last_review_date
+    type: date
+  - id: sentence_start_date
+    type: date
+  - id: total_sentence_days
+    type: integer
+  - id: is_life_sentence
+    type: boolean
+  - id: extraordinary_circumstances
+    type: boolean
+  - id: remaining_sentence_days
+    type: integer
+  - id: max_penalty_class
+    type: enum
+  - id: prescription_start_date
+    type: date
+  - id: listed_child_offense_under_16
+    type: boolean
+  - id: victim_25th_birthday
+    type: date
+  - id: first_instance_judgment_date
+    type: date
+  - id: imposed_sentence_class
+    type: enum
+  - id: sentence_enforceable_date
+    type: date
+  - id: last_menses_start_date
+    type: date
+  - id: offense_date
+    type: date
+  - id: death_or_absence_date
+    type: date
+  - id: loss_certificate_delivery_date
+    type: date
+  - id: institutional_measure_start_date
+    type: date
+  - id: selected_measure_extension_years
+    type: integer
+  - id: age_30_birthday
+    type: date
+  - id: internment_probation_years
+    type: integer
+  - id: surety_due_date
+    type: date
+  - id: security_furnished_date
+    type: date
+  - id: departure_from_switzerland_date
+    type: date
+  - id: expulsion_regime
+    type: enum
+  - id: selected_expulsion_years
+    type: integer
+  - id: activity_ban_regime
+    type: enum
+  - id: selected_activity_ban_months
+    type: integer
+  - id: selected_contact_ban_months
+    type: integer
+  - id: selected_driving_ban_months
+    type: integer
+  - id: ban_effective_date
+    type: date
+  - id: ban_original_duration_months
+    type: integer
+  - id: community_service_order_date
+    type: date
+  - id: community_service_is_fine_case
+    type: boolean
+  - id: electronic_monitoring_order_date
+    type: date
+  - id: electronic_monitoring_mode
+    type: enum
+  - id: selected_electronic_monitoring_months
+    type: integer
+  - id: surety_detention_start_date
+    type: date
+  - id: selected_measure_probation_extension_years
+    type: integer
+  - id: measure_reintegration_order_date
+    type: date
+  - id: temporary_institutional_treatment_start_date
+    type: date
+  - id: ambulatory_treatment_start_date
+    type: date
+  - id: selected_ambulatory_extension_years
+    type: integer
+  - id: contact_ban_extension_eligible
+    type: boolean
+  - id: official_notice_date
+    type: date
+
+prompts:
+  - id: trigger_type
+    type: single_choice
+    stage: entry
+    label: Which Penal Code timing problem are you trying to compute?
+    options:
+      - value: complaint_filing
+        label: File a private complaint
+      - value: complaint_withdrawal
+        label: Withdraw a complaint
+      - value: monetary_penalty_payment
+        label: Pay a monetary penalty
+      - value: suspended_sentence_probation
+        label: Compute probation for a suspended sentence
+      - value: probation_extension_after_breach
+        label: Extend probation after a breach
+      - value: domestic_violence_suspension
+        label: Suspension of domestic-violence proceedings
+      - value: measure_conditional_release
+        label: Conditional release from a therapeutic measure
+      - value: measure_review
+        label: Annual review of a therapeutic measure
+      - value: ambulatory_review
+        label: Annual review of ambulatory treatment
+      - value: internment_review
+        label: Review of internment
+      - value: ordinary_conditional_release
+        label: Conditional release from imprisonment
+      - value: offense_prescription
+        label: Prescription of the criminal action
+      - value: sentence_prescription
+        label: Prescription of the sentence
+      - value: abortion_window
+        label: Twelve-week abortion window
+      - value: abortion_offense_prescription
+        label: Prescription for abortion offenses under art. 118
+      - value: honor_offense_prescription
+        label: Prescription for offenses against honor
+      - value: creditor_complaint
+        label: Creditor complaint after loss certificate
+      - value: minor_offense_prescription
+        label: Prescription for contraventions
+      - value: defamation_of_deceased
+        label: Cutoff for defamation of a deceased or absent person
+      - value: institutional_measure_duration
+        label: Maximum duration of an institutional measure
+      - value: internment_conditional_release
+        label: Conditional release from internment
+      - value: preventive_sureties
+        label: Preventive sureties and detention
+      - value: expulsion_duration
+        label: Expulsion duration
+      - value: activity_ban_duration
+        label: Professional or organized-activity ban
+      - value: contact_ban_duration
+        label: Contact or geographic ban
+      - value: driving_ban_duration
+        label: Driving-ban duration
+      - value: community_service_execution
+        label: Community-service execution window
+      - value: electronic_monitoring_execution
+        label: Electronic-monitoring execution window
+      - value: measure_release_breach
+        label: Breach during probation after release from a measure
+      - value: ambulatory_treatment_duration
+        label: Duration of ambulatory treatment
+      - value: confiscation_timing
+        label: Confiscation timing and third-party claims
+      - value: foreign_state_title_prescription
+        label: Prescription under the foreign-state title
+
+  - id: knowledge_of_offender_date
+    type: date
+    stage: classification
+    label: On which date did the entitled person know who the offender was?
+    show_if:
+      all:
+        - fact: trigger_type
+          in:
+            - complaint_filing
+            - honor_offense_prescription
+
+  - id: second_cantonal_judgment_date
+    type: date
+    stage: classification
+    label: On which date was the second cantonal judgment pronounced?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: complaint_withdrawal
+
+  - id: payment_order_date
+    type: date
+    stage: classification
+    label: On which date was the payment order or execution decision notified?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: monetary_penalty_payment
+
+  - id: authority_selected_payment_months
+    type: single_choice
+    stage: edge_case
+    label: What payment period did the authority actually set?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: monetary_penalty_payment
+    options:
+      - value: "1"
+        label: 1 month
+      - value: "2"
+        label: 2 months
+      - value: "3"
+        label: 3 months
+      - value: "4"
+        label: 4 months
+      - value: "5"
+        label: 5 months
+      - value: "6"
+        label: 6 months
+
+  - id: immediate_payment_required
+    type: boolean
+    stage: edge_case
+    label: Did the authority require immediate payment or security because of risk of evasion?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: monetary_penalty_payment
+
+  - id: enforceable_judgment_notification_date
+    type: date
+    stage: classification
+    label: On which date was the enforceable judgment notified?
+    show_if:
+      all:
+        - fact: trigger_type
+          in:
+            - suspended_sentence_probation
+            - probation_extension_after_breach
+
+  - id: judge_selected_probation_years
+    type: single_choice
+    stage: edge_case
+    label: What probation length did the judge select?
+    show_if:
+      all:
+        - fact: trigger_type
+          in:
+            - suspended_sentence_probation
+            - measure_conditional_release
+    options:
+      - value: "1"
+        label: 1 year
+      - value: "2"
+        label: 2 years
+      - value: "3"
+        label: 3 years
+      - value: "4"
+        label: 4 years
+      - value: "5"
+        label: 5 years
+
+  - id: original_probation_years
+    type: single_choice
+    stage: classification
+    label: What was the original probation length?
+    show_if:
+      all:
+        - fact: trigger_type
+          in:
+            - probation_extension_after_breach
+            - ordinary_conditional_release
+    options:
+      - value: "1"
+        label: 1 year
+      - value: "2"
+        label: 2 years
+      - value: "3"
+        label: 3 years
+      - value: "4"
+        label: 4 years
+      - value: "5"
+        label: 5 years
+
+  - id: extension_order_date
+    type: date
+    stage: edge_case
+    label: On which date was the extension ordered?
+    show_if:
+      all:
+        - fact: trigger_type
+          in:
+            - probation_extension_after_breach
+            - ordinary_conditional_release
+
+  - id: relationship_context
+    type: single_choice
+    stage: classification
+    label: Which relationship context applies?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: domestic_violence_suspension
+    options:
+      - value: spouse
+        label: Spouse or ex-spouse
+      - value: registered_partner
+        label: Registered partner or ex-partner
+      - value: cohabiting_partner
+        label: Heterosexual or homosexual cohabiting partner
+
+  - id: relationship_end_date
+    type: date
+    stage: edge_case
+    label: If the relationship has ended, on which date did it end?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: domestic_violence_suspension
+
+  - id: suspension_order_date
+    type: date
+    stage: classification
+    label: On which date was the suspension ordered?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: domestic_violence_suspension
+
+  - id: measure_kind
+    type: single_choice
+    stage: classification
+    label: Which measure regime applies?
+    show_if:
+      all:
+        - fact: trigger_type
+          in:
+            - measure_conditional_release
+            - measure_review
+            - internment_review
+            - institutional_measure_duration
+            - internment_conditional_release
+    options:
+      - value: art_59
+        label: Therapeutic measure under art. 59
+      - value: art_60
+        label: Therapeutic measure under art. 60
+      - value: art_61
+        label: Therapeutic measure under art. 61
+      - value: internment
+        label: Internment under art. 64
+      - value: life_internment
+        label: Life internment under art. 64(1bis)
+
+  - id: release_date
+    type: date
+    stage: classification
+    label: On which date was conditional release granted?
+    show_if:
+      all:
+        - fact: trigger_type
+          in:
+            - measure_conditional_release
+            - ordinary_conditional_release
+
+  - id: last_review_date
+    type: date
+    stage: classification
+    label: On which date was the last review decision taken?
+    show_if:
+      all:
+        - fact: trigger_type
+          in:
+            - measure_review
+            - ambulatory_review
+            - internment_review
+
+  - id: sentence_start_date
+    type: date
+    stage: classification
+    label: On which date did execution of the prison sentence start?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: ordinary_conditional_release
+
+  - id: total_sentence_days
+    type: number
+    stage: edge_case
+    label: How many total days of imprisonment were imposed?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: ordinary_conditional_release
+
+  - id: is_life_sentence
+    type: boolean
+    stage: classification
+    label: Is this a life sentence?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: ordinary_conditional_release
+
+  - id: extraordinary_circumstances
+    type: boolean
+    stage: edge_case
+    label: Are the extraordinary circumstances of art. 86(4) invoked?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: ordinary_conditional_release
+
+  - id: remaining_sentence_days
+    type: number
+    stage: edge_case
+    label: How many days remained on the sentence at the time of release?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: ordinary_conditional_release
+
+  - id: max_penalty_class
+    type: single_choice
+    stage: classification
+    label: What is the maximum penalty class for the offense?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: offense_prescription
+    options:
+      - value: life_imprisonment
+        label: Maximum is life imprisonment
+      - value: over_three_years
+        label: Maximum is more than 3 years
+      - value: exactly_three_years
+        label: Maximum is 3 years
+      - value: other
+        label: Other penalty
+
+  - id: prescription_start_date
+    type: date
+    stage: classification
+    label: What is the starting-point date chosen under art. 98?
+    show_if:
+      all:
+        - fact: trigger_type
+          in:
+            - offense_prescription
+            - sentence_prescription
+            - abortion_offense_prescription
+            - minor_offense_prescription
+
+  - id: listed_child_offense_under_16
+    type: boolean
+    stage: edge_case
+    label: Is this one of the listed offenses against a child under 16?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: offense_prescription
+
+  - id: victim_25th_birthday
+    type: date
+    stage: edge_case
+    label: If the child-victim special rule applies, what is the victim's 25th birthday?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: offense_prescription
+        - fact: listed_child_offense_under_16
+          eq: true
+
+  - id: first_instance_judgment_date
+    type: date
+    stage: edge_case
+    label: If a first-instance judgment exists, on which date was it rendered?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: offense_prescription
+
+  - id: imposed_sentence_class
+    type: single_choice
+    stage: classification
+    label: What sentence class was actually imposed?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: sentence_prescription
+    options:
+      - value: life_imprisonment
+        label: Life imprisonment
+      - value: ten_or_more_years
+        label: 10 years or more
+      - value: five_to_under_ten_years
+        label: 5 to under 10 years
+      - value: over_one_to_under_five_years
+        label: Over 1 to under 5 years
+      - value: other
+        label: Other sentence
+
+  - id: sentence_enforceable_date
+    type: date
+    stage: classification
+    label: On which date did the sentence become enforceable?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: sentence_prescription
+
+  - id: last_menses_start_date
+    type: date
+    stage: classification
+    label: On which date did the last menstrual period begin?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: abortion_window
+
+  - id: offense_date
+    type: date
+    stage: classification
+    label: On which date did the relevant act occur?
+    show_if:
+      all:
+        - fact: trigger_type
+          in:
+            - abortion_offense_prescription
+            - honor_offense_prescription
+
+  - id: death_or_absence_date
+    type: date
+    stage: classification
+    label: On which date did the death or declaration of absence occur?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: defamation_of_deceased
+
+  - id: loss_certificate_delivery_date
+    type: date
+    stage: classification
+    label: On which date was the loss certificate delivered?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: creditor_complaint
+
+  - id: institutional_measure_start_date
+    type: date
+    stage: classification
+    label: On which date did execution of the institutional measure start?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: institutional_measure_duration
+
+  - id: selected_measure_extension_years
+    type: number
+    stage: edge_case
+    label: If an extension was ordered, how many additional years were granted?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: institutional_measure_duration
+
+  - id: age_30_birthday
+    type: date
+    stage: edge_case
+    label: What is the person's 30th birthday?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: institutional_measure_duration
+        - fact: measure_kind
+          eq: art_61
+
+  - id: internment_probation_years
+    type: number
+    stage: edge_case
+    label: How many probation years were selected for release from internment?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: internment_conditional_release
+
+  - id: surety_due_date
+    type: date
+    stage: classification
+    label: On which date did the judge require the sureties to be provided?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: preventive_sureties
+
+  - id: security_furnished_date
+    type: date
+    stage: edge_case
+    label: If sureties were actually provided, on which date were they furnished?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: preventive_sureties
+
+  - id: surety_detention_start_date
+    type: date
+    stage: edge_case
+    label: If detention was ordered for failure to provide sureties, on which date did detention start?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: preventive_sureties
+
+  - id: departure_from_switzerland_date
+    type: date
+    stage: classification
+    label: On which date did the person leave Switzerland for purposes of the expulsion?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: expulsion_duration
+
+  - id: expulsion_regime
+    type: single_choice
+    stage: classification
+    label: Which expulsion regime applies?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: expulsion_duration
+    options:
+      - value: mandatory
+        label: Mandatory expulsion under art. 66a
+      - value: discretionary
+        label: Discretionary expulsion under art. 66abis
+      - value: repeat
+        label: Repeat expulsion under art. 66b(1)
+      - value: repeat_lifetime
+        label: Lifetime repeat expulsion under art. 66b(2)
+
+  - id: selected_expulsion_years
+    type: number
+    stage: edge_case
+    label: How many years of expulsion were selected?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: expulsion_duration
+
+  - id: selected_activity_ban_months
+    type: number
+    stage: edge_case
+    label: How many months of activity ban were selected?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: activity_ban_duration
+
+  - id: activity_ban_regime
+    type: single_choice
+    stage: classification
+    label: Which activity-ban regime applies?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: activity_ban_duration
+    options:
+      - value: standard
+        label: Standard professional or organized-activity ban
+      - value: vulnerable_person
+        label: Ban involving minors or other vulnerable persons
+      - value: lifetime
+        label: Lifetime ban
+
+  - id: selected_contact_ban_months
+    type: number
+    stage: edge_case
+    label: How many months of contact or geographic ban were selected?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: contact_ban_duration
+
+  - id: selected_driving_ban_months
+    type: number
+    stage: edge_case
+    label: How many months of driving ban were selected?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: driving_ban_duration
+
+  - id: ban_effective_date
+    type: date
+    stage: classification
+    label: On which date did the ban take effect?
+    show_if:
+      all:
+        - fact: trigger_type
+          in:
+            - activity_ban_duration
+            - contact_ban_duration
+            - driving_ban_duration
+
+  - id: ban_original_duration_months
+    type: number
+    stage: edge_case
+    label: What was the original duration of the ban in months?
+    show_if:
+      all:
+        - fact: trigger_type
+          in:
+            - activity_ban_duration
+            - contact_ban_duration
+
+  - id: community_service_order_date
+    type: date
+    stage: classification
+    label: On which date did the authority order execution as community service?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: community_service_execution
+
+  - id: community_service_is_fine_case
+    type: boolean
+    stage: edge_case
+    label: Is the community-service order based on a fine rather than imprisonment?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: community_service_execution
+
+  - id: electronic_monitoring_order_date
+    type: date
+    stage: classification
+    label: On which date did electronic monitoring begin?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: electronic_monitoring_execution
+
+  - id: electronic_monitoring_mode
+    type: single_choice
+    stage: classification
+    label: Which electronic-monitoring mode applies?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: electronic_monitoring_execution
+    options:
+      - value: sentence_execution
+        label: Execution of a prison sentence or substitute imprisonment
+      - value: external_work_replacement
+        label: In place of external work or work-and-lodging
+
+  - id: selected_electronic_monitoring_months
+    type: number
+    stage: edge_case
+    label: How many months of electronic monitoring were selected?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: electronic_monitoring_execution
+
+  - id: selected_measure_probation_extension_years
+    type: single_choice
+    stage: edge_case
+    label: If probation was prolonged after the breach, how many years were added?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: measure_release_breach
+    options:
+      - value: "1"
+        label: 1 year
+      - value: "2"
+        label: 2 years
+      - value: "3"
+        label: 3 years
+      - value: "4"
+        label: 4 years
+      - value: "5"
+        label: 5 years
+
+  - id: measure_reintegration_order_date
+    type: date
+    stage: classification
+    label: On which date was reintegration into execution ordered?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: measure_release_breach
+
+  - id: temporary_institutional_treatment_start_date
+    type: date
+    stage: classification
+    label: On which date did the temporary institutional treatment begin?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: ambulatory_treatment_duration
+
+  - id: ambulatory_treatment_start_date
+    type: date
+    stage: classification
+    label: On which date did the ambulatory treatment begin?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: ambulatory_treatment_duration
+
+  - id: selected_ambulatory_extension_years
+    type: single_choice
+    stage: edge_case
+    label: If the ambulatory treatment was prolonged, how many years were added?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: ambulatory_treatment_duration
+    options:
+      - value: "1"
+        label: 1 year
+      - value: "2"
+        label: 2 years
+      - value: "3"
+        label: 3 years
+      - value: "4"
+        label: 4 years
+      - value: "5"
+        label: 5 years
+
+  - id: contact_ban_extension_eligible
+    type: boolean
+    stage: edge_case
+    label: Is the contact or geographic ban aimed at preventing new crimes against a minor or another particularly vulnerable person?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: contact_ban_duration
+
+  - id: official_notice_date
+    type: date
+    stage: classification
+    label: On which date was the official notice of confiscation published?
+    show_if:
+      all:
+        - fact: trigger_type
+          eq: confiscation_timing
+
+trigger_types:
+  - id: complaint_filing
+    title: File a private complaint
+  - id: complaint_withdrawal
+    title: Withdraw a complaint
+  - id: monetary_penalty_payment
+    title: Pay a monetary penalty
+  - id: suspended_sentence_probation
+    title: Probation after a suspended sentence
+  - id: probation_extension_after_breach
+    title: Extension of probation after a breach
+  - id: domestic_violence_suspension
+    title: Suspension of domestic-violence proceedings
+  - id: measure_conditional_release
+    title: Conditional release from a therapeutic measure
+  - id: measure_review
+    title: Review of a therapeutic measure
+  - id: ambulatory_review
+    title: Review of ambulatory treatment
+  - id: internment_review
+    title: Review of internment
+  - id: ordinary_conditional_release
+    title: Conditional release from imprisonment
+  - id: offense_prescription
+    title: Prescription of the criminal action
+  - id: sentence_prescription
+    title: Prescription of the sentence
+  - id: abortion_window
+    title: Twelve-week window for lawful abortion
+  - id: abortion_offense_prescription
+    title: Prescription for abortion offenses under art. 118
+  - id: honor_offense_prescription
+    title: Prescription for offenses against honor
+  - id: creditor_complaint
+    title: Creditor complaint after loss certificate
+  - id: minor_offense_prescription
+    title: Prescription for contraventions
+  - id: defamation_of_deceased
+    title: Defamation of a deceased or absent person
+  - id: institutional_measure_duration
+    title: Maximum duration of an institutional measure
+  - id: internment_conditional_release
+    title: Conditional release from internment
+  - id: preventive_sureties
+    title: Preventive sureties and detention
+  - id: expulsion_duration
+    title: Expulsion duration
+  - id: activity_ban_duration
+    title: Professional or organized-activity ban
+  - id: contact_ban_duration
+    title: Contact or geographic ban
+  - id: driving_ban_duration
+    title: Driving-ban duration
+  - id: community_service_execution
+    title: Community-service execution
+  - id: electronic_monitoring_execution
+    title: Electronic-monitoring execution
+  - id: measure_release_breach
+    title: Breach during probation after release from a measure
+  - id: ambulatory_treatment_duration
+    title: Duration of ambulatory treatment
+  - id: confiscation_timing
+    title: Confiscation timing and third-party claims
+  - id: foreign_state_title_prescription
+    title: Prescription under the foreign-state title
+
+legal_cases:
+  - id: private_complaint_period
+    title: Private complaint under art. 31 CP
+    trigger_types:
+      - complaint_filing
+    classification_prompt_ids:
+      - knowledge_of_offender_date
+    candidate_deadline_ids:
+      - file_private_complaint_within_three_months
+
+  - id: complaint_withdrawal_before_second_cantonal_judgment
+    title: Complaint withdrawal under art. 33 CP
+    trigger_types:
+      - complaint_withdrawal
+    classification_prompt_ids:
+      - second_cantonal_judgment_date
+    candidate_deadline_ids:
+      - withdraw_complaint_before_second_cantonal_judgment
+
+  - id: monetary_penalty_payment_window
+    title: Payment window for a monetary penalty under art. 35 CP
+    trigger_types:
+      - monetary_penalty_payment
+    classification_prompt_ids:
+      - payment_order_date
+      - authority_selected_payment_months
+    candidate_deadline_ids:
+      - pay_monetary_penalty_within_selected_window
+
+  - id: monetary_penalty_immediate_payment
+    title: Immediate payment or security under art. 35(2) CP
+    trigger_types:
+      - monetary_penalty_payment
+    classification_prompt_ids:
+      - payment_order_date
+      - immediate_payment_required
+    case_filter:
+      all:
+        - fact: immediate_payment_required
+          eq: true
+    candidate_deadline_ids:
+      - pay_monetary_penalty_immediately_or_post_security
+
+  - id: suspended_sentence_initial_probation
+    title: Initial probation after suspended sentence under art. 44 CP
+    trigger_types:
+      - suspended_sentence_probation
+    classification_prompt_ids:
+      - enforceable_judgment_notification_date
+      - judge_selected_probation_years
+    candidate_deadline_ids:
+      - complete_initial_probation_for_suspended_sentence
+
+  - id: suspended_sentence_extension_after_breach
+    title: Probation extension after breach under arts. 46 and 95 CP
+    trigger_types:
+      - probation_extension_after_breach
+    classification_prompt_ids:
+      - original_probation_years
+      - extension_order_date
+    candidate_deadline_ids:
+      - extend_probation_by_half_of_original_duration
+
+  - id: domestic_violence_suspension_under_art_55a
+    title: Domestic-violence suspension under art. 55a CP
+    trigger_types:
+      - domestic_violence_suspension
+    classification_prompt_ids:
+      - relationship_context
+      - relationship_end_date
+      - suspension_order_date
+    candidate_deadline_ids:
+      - end_or_reassess_suspension_within_six_months
+
+  - id: conditional_release_measure_art_59
+    title: Conditional release from measure under art. 59 CP
+    trigger_types:
+      - measure_conditional_release
+    classification_prompt_ids:
+      - measure_kind
+      - release_date
+      - judge_selected_probation_years
+    case_filter:
+      all:
+        - fact: measure_kind
+          eq: art_59
+    candidate_deadline_ids:
+      - art_59_probation_period_after_conditional_release
+
+  - id: conditional_release_measure_arts_60_61
+    title: Conditional release from measures under arts. 60 or 61 CP
+    trigger_types:
+      - measure_conditional_release
+    classification_prompt_ids:
+      - measure_kind
+      - release_date
+      - judge_selected_probation_years
+    case_filter:
+      all:
+        - fact: measure_kind
+          in:
+            - art_60
+            - art_61
+    candidate_deadline_ids:
+      - arts_60_61_probation_period_after_conditional_release
+
+  - id: annual_measure_review_under_art_62d
+    title: Annual review under art. 62d CP
+    trigger_types:
+      - measure_review
+    classification_prompt_ids:
+      - measure_kind
+      - last_review_date
+    candidate_deadline_ids:
+      - review_measure_again_within_one_year
+
+  - id: annual_ambulatory_review_under_art_63a
+    title: Annual review under art. 63a CP
+    trigger_types:
+      - ambulatory_review
+    classification_prompt_ids:
+      - last_review_date
+    candidate_deadline_ids:
+      - review_ambulatory_treatment_again_within_one_year
+
+  - id: internment_review_under_art_64b
+    title: Internment review under art. 64b CP
+    trigger_types:
+      - internment_review
+    classification_prompt_ids:
+      - measure_kind
+      - last_review_date
+    case_filter:
+      all:
+        - fact: measure_kind
+          eq: internment
+    candidate_deadline_ids:
+      - review_conditional_release_from_internment
+      - review_therapeutic_measure_for_internment_every_two_years
+
+  - id: life_internment_review_under_art_64c
+    title: Life-internment review under art. 64c CP
+    trigger_types:
+      - internment_review
+    classification_prompt_ids:
+      - measure_kind
+      - sentence_start_date
+      - is_life_sentence
+    case_filter:
+      all:
+        - fact: measure_kind
+          eq: life_internment
+    candidate_deadline_ids:
+      - earliest_life_internment_reassessment_point
+
+  - id: ordinary_release_non_life_standard
+    title: Standard conditional release under art. 86(1) CP
+    trigger_types:
+      - ordinary_conditional_release
+    classification_prompt_ids:
+      - sentence_start_date
+      - total_sentence_days
+      - is_life_sentence
+      - extraordinary_circumstances
+    case_filter:
+      all:
+        - fact: is_life_sentence
+          eq: false
+        - fact: extraordinary_circumstances
+          eq: false
+    candidate_deadline_ids:
+      - earliest_release_after_two_thirds_of_sentence
+
+  - id: ordinary_release_non_life_exceptional
+    title: Exceptional conditional release under art. 86(4) CP
+    trigger_types:
+      - ordinary_conditional_release
+    classification_prompt_ids:
+      - sentence_start_date
+      - total_sentence_days
+      - is_life_sentence
+      - extraordinary_circumstances
+    case_filter:
+      all:
+        - fact: is_life_sentence
+          eq: false
+        - fact: extraordinary_circumstances
+          eq: true
+    candidate_deadline_ids:
+      - earliest_release_after_half_of_sentence
+
+  - id: ordinary_release_life_standard
+    title: Standard life-sentence release under art. 86(5) CP
+    trigger_types:
+      - ordinary_conditional_release
+    classification_prompt_ids:
+      - sentence_start_date
+      - is_life_sentence
+      - extraordinary_circumstances
+    case_filter:
+      all:
+        - fact: is_life_sentence
+          eq: true
+        - fact: extraordinary_circumstances
+          eq: false
+    candidate_deadline_ids:
+      - earliest_release_after_fifteen_years
+
+  - id: ordinary_release_life_exceptional
+    title: Exceptional life-sentence release under art. 86(5) CP
+    trigger_types:
+      - ordinary_conditional_release
+    classification_prompt_ids:
+      - sentence_start_date
+      - is_life_sentence
+      - extraordinary_circumstances
+    case_filter:
+      all:
+        - fact: is_life_sentence
+          eq: true
+        - fact: extraordinary_circumstances
+          eq: true
+    candidate_deadline_ids:
+      - earliest_release_after_ten_years
+
+  - id: probation_after_conditional_release_under_art_87
+    title: Probation after conditional release under art. 87 CP
+    trigger_types:
+      - ordinary_conditional_release
+    classification_prompt_ids:
+      - release_date
+      - remaining_sentence_days
+      - original_probation_years
+      - extension_order_date
+    candidate_deadline_ids:
+      - probation_after_conditional_release_equals_remaining_sentence
+      - extension_of_release_probation_by_up_to_half
+      - no_reintegration_after_three_years_from_probation_end
+
+  - id: offense_prescription_general
+    title: General criminal-action prescription under arts. 97 and 98 CP
+    trigger_types:
+      - offense_prescription
+    classification_prompt_ids:
+      - max_penalty_class
+      - prescription_start_date
+      - first_instance_judgment_date
+    candidate_deadline_ids:
+      - offense_prescription_30_years
+      - offense_prescription_15_years
+      - offense_prescription_10_years
+      - offense_prescription_7_years
+
+  - id: offense_prescription_child_rule
+    title: Child-victim minimum until age 25 under art. 97(2) CP
+    trigger_types:
+      - offense_prescription
+    classification_prompt_ids:
+      - listed_child_offense_under_16
+      - victim_25th_birthday
+    case_filter:
+      all:
+        - fact: listed_child_offense_under_16
+          eq: true
+    candidate_deadline_ids:
+      - offense_prescription_floor_until_victim_turns_25
+
+  - id: sentence_prescription_general
+    title: Sentence prescription under arts. 99 and 100 CP
+    trigger_types:
+      - sentence_prescription
+    classification_prompt_ids:
+      - imposed_sentence_class
+      - sentence_enforceable_date
+    candidate_deadline_ids:
+      - sentence_prescription_30_years
+      - sentence_prescription_25_years
+      - sentence_prescription_20_years
+      - sentence_prescription_15_years
+      - sentence_prescription_5_years
+
+  - id: abortion_window_under_art_119
+    title: Twelve-week window under art. 119(2) CP
+    trigger_types:
+      - abortion_window
+    classification_prompt_ids:
+      - last_menses_start_date
+    candidate_deadline_ids:
+      - abortion_must_occur_within_twelve_weeks
+
+  - id: abortion_offense_prescription_under_art_118
+    title: Three-year prescription under art. 118(4) CP
+    trigger_types:
+      - abortion_offense_prescription
+    classification_prompt_ids:
+      - prescription_start_date
+    candidate_deadline_ids:
+      - abortion_offense_prescription_3_years
+
+  - id: honor_offense_prescription_under_art_178
+    title: Prescription for offenses against honor under art. 178 CP
+    trigger_types:
+      - honor_offense_prescription
+    classification_prompt_ids:
+      - offense_date
+      - knowledge_of_offender_date
+    candidate_deadline_ids:
+      - honor_offense_action_prescription_4_years
+      - honor_offense_private_complaint_3_months
+
+  - id: creditor_complaint_after_loss_certificate
+    title: Complaint after loss certificate under art. 165(2) CP
+    trigger_types:
+      - creditor_complaint
+    classification_prompt_ids:
+      - loss_certificate_delivery_date
+    candidate_deadline_ids:
+      - file_creditor_complaint_within_three_months
+
+  - id: contravention_prescription_under_art_109
+    title: Contravention prescription under art. 109 CP
+    trigger_types:
+      - minor_offense_prescription
+    classification_prompt_ids:
+      - prescription_start_date
+    candidate_deadline_ids:
+      - contravention_action_and_penalty_prescription_3_years
+
+  - id: defamation_of_deceased_under_art_175
+    title: Defamation of a deceased or absent person under art. 175 CP
+    trigger_types:
+      - defamation_of_deceased
+    classification_prompt_ids:
+      - death_or_absence_date
+    candidate_deadline_ids:
+      - no_penalty_after_thirty_years_from_death_or_absence
+
+  - id: art_59_measure_duration_cap
+    title: Duration cap for therapeutic measure under art. 59 CP
+    trigger_types:
+      - institutional_measure_duration
+    classification_prompt_ids:
+      - institutional_measure_start_date
+      - measure_kind
+      - selected_measure_extension_years
+    case_filter:
+      all:
+        - fact: measure_kind
+          eq: art_59
+    candidate_deadline_ids:
+      - initial_art_59_measure_cap_5_years
+      - art_59_extension_by_up_to_5_years
+
+  - id: art_60_measure_duration_cap
+    title: Duration cap for therapeutic measure under art. 60 CP
+    trigger_types:
+      - institutional_measure_duration
+    classification_prompt_ids:
+      - institutional_measure_start_date
+      - measure_kind
+      - selected_measure_extension_years
+    case_filter:
+      all:
+        - fact: measure_kind
+          eq: art_60
+    candidate_deadline_ids:
+      - initial_art_60_measure_cap_3_years
+      - art_60_single_extension_by_1_year
+
+  - id: art_61_measure_duration_cap
+    title: Duration cap for young-adult measure under art. 61 CP
+    trigger_types:
+      - institutional_measure_duration
+    classification_prompt_ids:
+      - institutional_measure_start_date
+      - measure_kind
+      - age_30_birthday
+    case_filter:
+      all:
+        - fact: measure_kind
+          eq: art_61
+    candidate_deadline_ids:
+      - art_61_measure_cap_4_years
+      - art_61_measure_must_end_by_age_30
+
+  - id: conditional_release_from_internment_under_art_64a
+    title: Conditional release from internment under art. 64a CP
+    trigger_types:
+      - internment_conditional_release
+    classification_prompt_ids:
+      - release_date
+      - internment_probation_years
+    candidate_deadline_ids:
+      - internment_release_probation_2_to_5_years
+
+  - id: preventive_sureties_under_art_66
+    title: Preventive sureties under art. 66 CP
+    trigger_types:
+      - preventive_sureties
+    classification_prompt_ids:
+      - surety_due_date
+      - surety_detention_start_date
+      - security_furnished_date
+    candidate_deadline_ids:
+      - preventive_sureties_detention_cap_2_months
+      - preventive_surety_forfeiture_window_2_years
+
+  - id: mandatory_expulsion_under_art_66a
+    title: Mandatory expulsion under art. 66a CP
+    trigger_types:
+      - expulsion_duration
+    classification_prompt_ids:
+      - expulsion_regime
+      - departure_from_switzerland_date
+      - selected_expulsion_years
+    case_filter:
+      all:
+        - fact: expulsion_regime
+          eq: mandatory
+    candidate_deadline_ids:
+      - mandatory_expulsion_selected_duration_5_to_15_years
+
+  - id: discretionary_expulsion_under_art_66abis
+    title: Discretionary expulsion under art. 66abis CP
+    trigger_types:
+      - expulsion_duration
+    classification_prompt_ids:
+      - expulsion_regime
+      - departure_from_switzerland_date
+      - selected_expulsion_years
+    case_filter:
+      all:
+        - fact: expulsion_regime
+          eq: discretionary
+    candidate_deadline_ids:
+      - discretionary_expulsion_selected_duration_3_to_15_years
+
+  - id: repeat_expulsion_under_art_66b
+    title: Repeat expulsion under art. 66b CP
+    trigger_types:
+      - expulsion_duration
+    classification_prompt_ids:
+      - expulsion_regime
+      - departure_from_switzerland_date
+    case_filter:
+      all:
+        - fact: expulsion_regime
+          in:
+            - repeat
+            - repeat_lifetime
+    candidate_deadline_ids:
+      - repeat_expulsion_duration_20_years
+      - repeat_expulsion_may_be_lifetime
+
+  - id: activity_ban_under_art_67
+    title: Activity ban under art. 67 CP
+    trigger_types:
+      - activity_ban_duration
+    classification_prompt_ids:
+      - activity_ban_regime
+      - ban_effective_date
+      - selected_activity_ban_months
+      - ban_original_duration_months
+    candidate_deadline_ids:
+      - standard_activity_ban_selected_duration
+      - vulnerable_person_activity_ban_selected_duration
+      - activity_ban_extension_5_years_at_a_time
+      - activity_ban_request_after_2_years
+      - limited_activity_ban_request_after_half_duration_min_3_years
+      - lifetime_activity_ban_request_after_10_years
+
+  - id: contact_or_geographic_ban_under_art_67b
+    title: Contact or geographic ban under art. 67b CP
+    trigger_types:
+      - contact_ban_duration
+    classification_prompt_ids:
+      - ban_effective_date
+      - selected_contact_ban_months
+      - ban_original_duration_months
+    candidate_deadline_ids:
+      - contact_ban_selected_duration_up_to_5_years
+      - contact_ban_extension_5_years_at_a_time
+      - contact_ban_request_after_2_years
+
+  - id: driving_ban_under_art_67e
+    title: Driving ban under art. 67e CP
+    trigger_types:
+      - driving_ban_duration
+    classification_prompt_ids:
+      - ban_effective_date
+      - selected_driving_ban_months
+    candidate_deadline_ids:
+      - driving_ban_selected_duration_1_month_to_5_years
+
+  - id: community_service_under_art_79a
+    title: Community-service execution under art. 79a CP
+    trigger_types:
+      - community_service_execution
+    classification_prompt_ids:
+      - community_service_order_date
+      - community_service_is_fine_case
+    candidate_deadline_ids:
+      - community_service_completion_within_2_years
+      - community_service_completion_for_fine_within_1_year
+
+  - id: electronic_monitoring_under_art_79b
+    title: Electronic-monitoring execution under art. 79b CP
+    trigger_types:
+      - electronic_monitoring_execution
+    classification_prompt_ids:
+      - electronic_monitoring_order_date
+      - electronic_monitoring_mode
+      - selected_electronic_monitoring_months
+    candidate_deadline_ids:
+      - electronic_monitoring_sentence_execution_range
+      - electronic_monitoring_external_work_range
+
+  - id: measure_release_breach_art_59_under_art_62a
+    title: Breach during probation after release from a measure under art. 59 CP
+    trigger_types:
+      - measure_release_breach
+    classification_prompt_ids:
+      - measure_kind
+      - measure_reintegration_order_date
+      - selected_measure_probation_extension_years
+    case_filter:
+      all:
+        - fact: measure_kind
+          eq: art_59
+    candidate_deadline_ids:
+      - art_59_reintegration_cap_5_years
+      - art_59_probation_extension_after_measure_breach
+
+  - id: measure_release_breach_arts_60_61_under_art_62a
+    title: Breach during probation after release from measures under arts. 60 or 61 CP
+    trigger_types:
+      - measure_release_breach
+    classification_prompt_ids:
+      - measure_kind
+      - measure_reintegration_order_date
+      - selected_measure_probation_extension_years
+    case_filter:
+      all:
+        - fact: measure_kind
+          in:
+            - art_60
+            - art_61
+    candidate_deadline_ids:
+      - arts_60_61_reintegration_cap_2_years
+      - arts_60_61_probation_extension_after_measure_breach
+
+  - id: temporary_institutionalization_for_ambulatory_treatment_under_art_63
+    title: Temporary institutional treatment under art. 63(3) CP
+    trigger_types:
+      - ambulatory_treatment_duration
+    classification_prompt_ids:
+      - temporary_institutional_treatment_start_date
+    candidate_deadline_ids:
+      - temporary_institutional_treatment_cap_2_months
+
+  - id: ambulatory_treatment_duration_under_art_63
+    title: Duration of ambulatory treatment under art. 63(4) CP
+    trigger_types:
+      - ambulatory_treatment_duration
+    classification_prompt_ids:
+      - ambulatory_treatment_start_date
+      - selected_ambulatory_extension_years
+    candidate_deadline_ids:
+      - ambulatory_treatment_initial_cap_5_years
+      - ambulatory_treatment_extension_1_to_5_years
+
+  - id: confiscation_prescription_under_art_70
+    title: Prescription for ordering confiscation under art. 70(3) CP
+    trigger_types:
+      - confiscation_timing
+    classification_prompt_ids:
+      - prescription_start_date
+    candidate_deadline_ids:
+      - confiscation_prescription_7_years
+
+  - id: third_party_claims_after_confiscation_notice_under_art_70
+    title: Third-party claims after official notice under art. 70(4) CP
+    trigger_types:
+      - confiscation_timing
+    classification_prompt_ids:
+      - official_notice_date
+    candidate_deadline_ids:
+      - third_party_claims_expire_5_years_after_notice
+
+  - id: foreign_state_title_prescription_under_art_302
+    title: Special two-year prescription under art. 302(3) CP
+    trigger_types:
+      - foreign_state_title_prescription
+    classification_prompt_ids:
+      - prescription_start_date
+    candidate_deadline_ids:
+      - foreign_state_title_action_prescription_2_years
+
+candidate_deadlines:
+  - id: file_private_complaint_within_three_months
+    title: File the complaint within three months
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - private_complaint_period
+    edge_case_prompt_ids:
+      - knowledge_of_offender_date
+    base_date_fact: knowledge_of_offender_date
+    duration:
+      amount: 3
+      unit: months
+    calendar_profile: month_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 31
+    explanation_template: The right to file a complaint expires three months after the entitled person knows the offender.
+
+  - id: withdraw_complaint_before_second_cantonal_judgment
+    title: Withdraw the complaint before the second cantonal judgment
+    deadline_kind: cutoff_event
+    legal_case_ids:
+      - complaint_withdrawal_before_second_cantonal_judgment
+    edge_case_prompt_ids:
+      - second_cantonal_judgment_date
+    base_date_fact: second_cantonal_judgment_date
+    cutoff:
+      relation: before_event
+      event: pronouncement_of_second_cantonal_judgment
+    calendar_profile: event_cutoff
+    sources:
+      - type: statute
+        citation: CP art. 33(1)
+    explanation_template: The complaint may be withdrawn only until the second cantonal judgment is pronounced.
+
+  - id: pay_monetary_penalty_within_selected_window
+    title: Pay the monetary penalty within the selected window
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - monetary_penalty_payment_window
+    edge_case_prompt_ids:
+      - payment_order_date
+      - authority_selected_payment_months
+    base_date_fact: payment_order_date
+    selected_duration_fact: authority_selected_payment_months
+    duration_range:
+      minimum: 1
+      maximum: 6
+      unit: months
+    calendar_profile: selected_month_window
+    sources:
+      - type: statute
+        citation: CP art. 35(1)
+    explanation_template: The authority sets a payment deadline between one and six months, which may be extended on request.
+
+  - id: pay_monetary_penalty_immediately_or_post_security
+    title: Pay immediately or post security
+    deadline_kind: immediate
+    legal_case_ids:
+      - monetary_penalty_immediate_payment
+    edge_case_prompt_ids:
+      - payment_order_date
+      - immediate_payment_required
+    base_date_fact: payment_order_date
+    calendar_profile: immediate_deadline
+    sources:
+      - type: statute
+        citation: CP art. 35(2)
+    explanation_template: If there is a serious risk of evasion, the authority may require immediate payment or security instead of the ordinary payment window.
+
+  - id: complete_initial_probation_for_suspended_sentence
+    title: Complete the initial probation period
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - suspended_sentence_initial_probation
+    edge_case_prompt_ids:
+      - enforceable_judgment_notification_date
+      - judge_selected_probation_years
+    base_date_fact: enforceable_judgment_notification_date
+    selected_duration_fact: judge_selected_probation_years
+    duration_range:
+      minimum: 2
+      maximum: 5
+      unit: years
+    calendar_profile: selected_year_window
+    sources:
+      - type: statute
+        citation: CP art. 44
+    explanation_template: The probation period for a suspended sentence lasts between two and five years and starts when the enforceable judgment is notified.
+
+  - id: extend_probation_by_half_of_original_duration
+    title: Extend probation by at most half of the original duration
+    deadline_kind: extension_cap
+    legal_case_ids:
+      - suspended_sentence_extension_after_breach
+    edge_case_prompt_ids:
+      - original_probation_years
+      - extension_order_date
+    base_date_fact: extension_order_date
+    formula:
+      type: fraction_of_original_duration
+      numerator: 1
+      denominator: 2
+      source_fact: original_probation_years
+      unit: years
+    calendar_profile: extension_from_order_date
+    sources:
+      - type: statute
+        citation: CP art. 46(2)
+      - type: statute
+        citation: CP art. 95(4)(a)
+    explanation_template: After a breach, the judge may extend probation by up to half of the original duration; if the extension is ordered after the original term expires, the extension runs from the order date.
+
+  - id: end_or_reassess_suspension_within_six_months
+    title: End or reassess the suspension within six months
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - domestic_violence_suspension_under_art_55a
+    edge_case_prompt_ids:
+      - relationship_context
+      - relationship_end_date
+      - suspension_order_date
+    base_date_fact: suspension_order_date
+    duration:
+      amount: 6
+      unit: months
+    calendar_profile: month_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 55a(1) and (4)-(5)
+    notes:
+      - The suspension is limited to six months.
+      - The relationship edge case is statutory: spouse or partner during the relationship or within one year after divorce, dissolution, or separation.
+      - The prosecution must evaluate the file before the suspension ends and resume sooner if the victim asks or if the suspension is not stabilizing the situation.
+    explanation_template: Domestic-violence proceedings can be suspended for at most six months, subject to the statutory relationship edge cases and mandatory evaluation before the suspension ends.
+
+  - id: art_59_probation_period_after_conditional_release
+    title: Probation after conditional release from a measure under art. 59
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - conditional_release_measure_art_59
+    edge_case_prompt_ids:
+      - release_date
+      - judge_selected_probation_years
+    base_date_fact: release_date
+    selected_duration_fact: judge_selected_probation_years
+    duration_range:
+      minimum: 1
+      maximum: 5
+      unit: years
+    calendar_profile: selected_year_window
+    sources:
+      - type: statute
+        citation: CP art. 62(2) and (4)
+    notes:
+      - The period may be extended again by one to five years at a time.
+      - For listed art. 64 offenses, the probation period may be prolonged as often as needed to prevent similar offenses.
+    explanation_template: Conditional release from a therapeutic measure under art. 59 carries a probation period of one to five years starting on the release date.
+
+  - id: arts_60_61_probation_period_after_conditional_release
+    title: Probation after conditional release from measures under arts. 60 or 61
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - conditional_release_measure_arts_60_61
+    edge_case_prompt_ids:
+      - release_date
+      - judge_selected_probation_years
+    base_date_fact: release_date
+    selected_duration_fact: judge_selected_probation_years
+    duration_range:
+      minimum: 1
+      maximum: 3
+      unit: years
+    calendar_profile: selected_year_window
+    sources:
+      - type: statute
+        citation: CP art. 62(2), (4), and (5)
+    notes:
+      - The probation period may be extended by one to three years at a time.
+      - The total probation period may not exceed six years for arts. 60 and 61.
+    explanation_template: Conditional release from measures under arts. 60 or 61 carries a probation period of one to three years, subject to the statutory six-year total cap.
+
+  - id: review_measure_again_within_one_year
+    title: Review the measure again within one year
+    deadline_kind: review_cycle
+    legal_case_ids:
+      - annual_measure_review_under_art_62d
+    edge_case_prompt_ids:
+      - last_review_date
+    base_date_fact: last_review_date
+    review_schedule:
+      interval: 1
+      unit: years
+    calendar_profile: yearly_review
+    sources:
+      - type: statute
+        citation: CP art. 62d(1)
+    explanation_template: The competent authority must review conditional release or lifting of the measure at least once per year.
+
+  - id: review_ambulatory_treatment_again_within_one_year
+    title: Review the ambulatory treatment again within one year
+    deadline_kind: review_cycle
+    legal_case_ids:
+      - annual_ambulatory_review_under_art_63a
+    edge_case_prompt_ids:
+      - last_review_date
+    base_date_fact: last_review_date
+    review_schedule:
+      interval: 1
+      unit: years
+    calendar_profile: yearly_review
+    sources:
+      - type: statute
+        citation: CP art. 63a(1)
+    explanation_template: The competent authority must verify at least once per year whether ambulatory treatment should continue or stop.
+
+  - id: review_conditional_release_from_internment
+    title: Review conditional release from internment
+    deadline_kind: mixed_review_cycle
+    legal_case_ids:
+      - internment_review_under_art_64b
+    edge_case_prompt_ids:
+      - last_review_date
+    base_date_fact: last_review_date
+    review_schedule:
+      first_review_after:
+        amount: 2
+        unit: years
+      subsequent_interval:
+        amount: 1
+        unit: years
+    calendar_profile: first_after_two_years_then_yearly
+    sources:
+      - type: statute
+        citation: CP art. 64b(1)(a)
+    explanation_template: Internment must be reviewed for conditional release at least once per year, with the first review only after a period of two years.
+
+  - id: review_therapeutic_measure_for_internment_every_two_years
+    title: Review whether internment should be replaced by a therapeutic measure
+    deadline_kind: mixed_review_cycle
+    legal_case_ids:
+      - internment_review_under_art_64b
+    edge_case_prompt_ids:
+      - last_review_date
+    base_date_fact: last_review_date
+    review_schedule:
+      first_review:
+        relation: before_event
+        event: start_of_internment
+      subsequent_interval:
+        amount: 2
+        unit: years
+    calendar_profile: before_start_then_biennial
+    sources:
+      - type: statute
+        citation: CP art. 64b(1)(b)
+    explanation_template: The authority must review before internment begins, and then at least every two years, whether an institutional therapeutic measure should be requested.
+
+  - id: earliest_life_internment_reassessment_point
+    title: Earliest reassessment point for life internment
+    deadline_kind: formula
+    legal_case_ids:
+      - life_internment_review_under_art_64c
+    edge_case_prompt_ids:
+      - sentence_start_date
+      - is_life_sentence
+    base_date_fact: sentence_start_date
+    formula:
+      type: earliest_of_two_statutory_thresholds
+      thresholds:
+        - served_fraction: 0.6666666667
+          target: preceding_sentence
+        - amount: 15
+          unit: years
+          when: life_sentence
+    calendar_profile: statutory_service_threshold
+    sources:
+      - type: statute
+        citation: CP art. 64c(6)
+    explanation_template: For life internment, lifting the measure may occur at the earliest when two thirds of the preceding sentence has been served, or after fifteen years if the sentence is life imprisonment.
+
+  - id: earliest_release_after_two_thirds_of_sentence
+    title: Earliest release after two thirds of the sentence
+    deadline_kind: formula
+    legal_case_ids:
+      - ordinary_release_non_life_standard
+    edge_case_prompt_ids:
+      - sentence_start_date
+      - total_sentence_days
+    base_date_fact: sentence_start_date
+    formula:
+      type: served_fraction_with_floor
+      served_fraction: 0.6666666667
+      duration_source_fact: total_sentence_days
+      minimum:
+        amount: 90
+        unit: days
+    calendar_profile: sentence_fraction_threshold
+    sources:
+      - type: statute
+        citation: CP art. 86(1)
+    explanation_template: Standard conditional release becomes possible after two thirds of the sentence have been served, but never before three months of detention.
+
+  - id: earliest_release_after_half_of_sentence
+    title: Earliest release after half of the sentence
+    deadline_kind: formula
+    legal_case_ids:
+      - ordinary_release_non_life_exceptional
+    edge_case_prompt_ids:
+      - sentence_start_date
+      - total_sentence_days
+    base_date_fact: sentence_start_date
+    formula:
+      type: served_fraction_with_floor
+      served_fraction: 0.5
+      duration_source_fact: total_sentence_days
+      minimum:
+        amount: 90
+        unit: days
+    calendar_profile: sentence_fraction_threshold
+    sources:
+      - type: statute
+        citation: CP art. 86(4)
+    explanation_template: In exceptional circumstances, conditional release may become possible after half of the sentence has been served, but never before three months of detention.
+
+  - id: earliest_release_after_fifteen_years
+    title: Earliest conditional release from a life sentence after fifteen years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - ordinary_release_life_standard
+    edge_case_prompt_ids:
+      - sentence_start_date
+    base_date_fact: sentence_start_date
+    duration:
+      amount: 15
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 86(5)
+    explanation_template: For life imprisonment, standard conditional release may occur at the earliest after fifteen years.
+
+  - id: earliest_release_after_ten_years
+    title: Earliest exceptional conditional release from a life sentence after ten years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - ordinary_release_life_exceptional
+    edge_case_prompt_ids:
+      - sentence_start_date
+    base_date_fact: sentence_start_date
+    duration:
+      amount: 10
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 86(5)
+    explanation_template: For life imprisonment, exceptional conditional release may occur at the earliest after ten years.
+
+  - id: probation_after_conditional_release_equals_remaining_sentence
+    title: Probation after conditional release equals the remaining sentence, subject to a one-to-five-year cap
+    deadline_kind: formula
+    legal_case_ids:
+      - probation_after_conditional_release_under_art_87
+    edge_case_prompt_ids:
+      - release_date
+      - remaining_sentence_days
+    base_date_fact: release_date
+    formula:
+      type: remaining_sentence_with_min_max
+      duration_source_fact: remaining_sentence_days
+      minimum:
+        amount: 365
+        unit: days
+      maximum:
+        amount: 1825
+        unit: days
+    calendar_profile: remaining_sentence_capped
+    sources:
+      - type: statute
+        citation: CP art. 87(1)
+    explanation_template: The probation period after conditional release is equal to the remaining sentence, but must be at least one year and at most five years.
+
+  - id: extension_of_release_probation_by_up_to_half
+    title: Extend release probation by up to half of the original duration
+    deadline_kind: extension_cap
+    legal_case_ids:
+      - probation_after_conditional_release_under_art_87
+    edge_case_prompt_ids:
+      - original_probation_years
+      - extension_order_date
+    base_date_fact: extension_order_date
+    formula:
+      type: fraction_of_original_duration
+      numerator: 1
+      denominator: 2
+      source_fact: original_probation_years
+      unit: years
+    calendar_profile: extension_from_order_date
+    sources:
+      - type: statute
+        citation: CP art. 89(2)
+    explanation_template: If the person commits a new offense during release probation but reintegration is not ordered, the court may extend the probation period by up to half of the original duration.
+
+  - id: no_reintegration_after_three_years_from_probation_end
+    title: No reintegration after three years from the end of release probation
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - probation_after_conditional_release_under_art_87
+    edge_case_prompt_ids:
+      - release_date
+      - original_probation_years
+    base_date_fact: release_date
+    formula:
+      type: end_of_original_probation_plus_duration
+      original_duration_source_fact: original_probation_years
+      duration:
+        amount: 3
+        unit: years
+    calendar_profile: probation_end_plus_years
+    sources:
+      - type: statute
+        citation: CP art. 89(4)
+    explanation_template: Reintegration can no longer be ordered once three years have passed since the end of the probation period.
+
+  - id: offense_prescription_30_years
+    title: Criminal-action prescription after thirty years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - offense_prescription_general
+    edge_case_prompt_ids:
+      - max_penalty_class
+      - prescription_start_date
+    base_date_fact: prescription_start_date
+    duration:
+      amount: 30
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: max_penalty_class
+          eq: life_imprisonment
+    sources:
+      - type: statute
+        citation: CP art. 97(1)(a)
+      - type: statute
+        citation: CP art. 98
+    explanation_template: The criminal action prescribes after thirty years when the maximum penalty is life imprisonment.
+
+  - id: offense_prescription_15_years
+    title: Criminal-action prescription after fifteen years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - offense_prescription_general
+    edge_case_prompt_ids:
+      - max_penalty_class
+      - prescription_start_date
+    base_date_fact: prescription_start_date
+    duration:
+      amount: 15
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: max_penalty_class
+          eq: over_three_years
+    sources:
+      - type: statute
+        citation: CP art. 97(1)(b)
+      - type: statute
+        citation: CP art. 98
+    explanation_template: The criminal action prescribes after fifteen years when the maximum penalty exceeds three years of imprisonment.
+
+  - id: offense_prescription_10_years
+    title: Criminal-action prescription after ten years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - offense_prescription_general
+    edge_case_prompt_ids:
+      - max_penalty_class
+      - prescription_start_date
+    base_date_fact: prescription_start_date
+    duration:
+      amount: 10
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: max_penalty_class
+          eq: exactly_three_years
+    sources:
+      - type: statute
+        citation: CP art. 97(1)(c)
+      - type: statute
+        citation: CP art. 98
+    explanation_template: The criminal action prescribes after ten years when the maximum penalty is three years of imprisonment.
+
+  - id: offense_prescription_7_years
+    title: Criminal-action prescription after seven years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - offense_prescription_general
+    edge_case_prompt_ids:
+      - max_penalty_class
+      - prescription_start_date
+    base_date_fact: prescription_start_date
+    duration:
+      amount: 7
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: max_penalty_class
+          eq: other
+    sources:
+      - type: statute
+        citation: CP art. 97(1)(d)
+      - type: statute
+        citation: CP art. 98
+    explanation_template: The criminal action prescribes after seven years for all other penalty classes.
+
+  - id: offense_prescription_floor_until_victim_turns_25
+    title: Criminal action runs at least until the victim turns 25
+    deadline_kind: floor_date
+    legal_case_ids:
+      - offense_prescription_child_rule
+    edge_case_prompt_ids:
+      - victim_25th_birthday
+    base_date_fact: victim_25th_birthday
+    calendar_profile: event_cutoff
+    sources:
+      - type: statute
+        citation: CP art. 97(2)
+    explanation_template: For the listed offenses committed against a child under 16, the criminal action runs in any event until the victim's 25th birthday.
+
+  - id: sentence_prescription_30_years
+    title: Sentence prescription after thirty years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - sentence_prescription_general
+    edge_case_prompt_ids:
+      - imposed_sentence_class
+      - sentence_enforceable_date
+    base_date_fact: sentence_enforceable_date
+    duration:
+      amount: 30
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: imposed_sentence_class
+          eq: life_imprisonment
+    sources:
+      - type: statute
+        citation: CP art. 99(1)(a)
+      - type: statute
+        citation: CP art. 100
+    notes:
+      - The baseline term may be prolonged by uninterrupted execution time or by the probation period after conditional release.
+    explanation_template: A life sentence prescribes thirty years after the enforceable judgment, subject to the statutory prolongation rules.
+
+  - id: sentence_prescription_25_years
+    title: Sentence prescription after twenty-five years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - sentence_prescription_general
+    edge_case_prompt_ids:
+      - imposed_sentence_class
+      - sentence_enforceable_date
+    base_date_fact: sentence_enforceable_date
+    duration:
+      amount: 25
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: imposed_sentence_class
+          eq: ten_or_more_years
+    sources:
+      - type: statute
+        citation: CP art. 99(1)(b)
+      - type: statute
+        citation: CP art. 100
+    notes:
+      - The baseline term may be prolonged by uninterrupted execution time or by the probation period after conditional release.
+    explanation_template: A sentence of at least ten years prescribes twenty-five years after the enforceable judgment, subject to the statutory prolongation rules.
+
+  - id: sentence_prescription_20_years
+    title: Sentence prescription after twenty years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - sentence_prescription_general
+    edge_case_prompt_ids:
+      - imposed_sentence_class
+      - sentence_enforceable_date
+    base_date_fact: sentence_enforceable_date
+    duration:
+      amount: 20
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: imposed_sentence_class
+          eq: five_to_under_ten_years
+    sources:
+      - type: statute
+        citation: CP art. 99(1)(c)
+      - type: statute
+        citation: CP art. 100
+    notes:
+      - The baseline term may be prolonged by uninterrupted execution time or by the probation period after conditional release.
+    explanation_template: A sentence between five and under ten years prescribes twenty years after the enforceable judgment, subject to the statutory prolongation rules.
+
+  - id: sentence_prescription_15_years
+    title: Sentence prescription after fifteen years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - sentence_prescription_general
+    edge_case_prompt_ids:
+      - imposed_sentence_class
+      - sentence_enforceable_date
+    base_date_fact: sentence_enforceable_date
+    duration:
+      amount: 15
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: imposed_sentence_class
+          eq: over_one_to_under_five_years
+    sources:
+      - type: statute
+        citation: CP art. 99(1)(d)
+      - type: statute
+        citation: CP art. 100
+    notes:
+      - The baseline term may be prolonged by uninterrupted execution time or by the probation period after conditional release.
+    explanation_template: A sentence of more than one year and less than five years prescribes fifteen years after the enforceable judgment, subject to the statutory prolongation rules.
+
+  - id: sentence_prescription_5_years
+    title: Sentence prescription after five years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - sentence_prescription_general
+    edge_case_prompt_ids:
+      - imposed_sentence_class
+      - sentence_enforceable_date
+    base_date_fact: sentence_enforceable_date
+    duration:
+      amount: 5
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: imposed_sentence_class
+          eq: other
+    sources:
+      - type: statute
+        citation: CP art. 99(1)(e)
+      - type: statute
+        citation: CP art. 100
+    notes:
+      - The baseline term may be prolonged by uninterrupted execution time or by the probation period after conditional release.
+    explanation_template: Any other sentence prescribes five years after the enforceable judgment, subject to the statutory prolongation rules.
+
+  - id: abortion_must_occur_within_twelve_weeks
+    title: Lawful abortion under art. 119(2) must occur within twelve weeks
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - abortion_window_under_art_119
+    edge_case_prompt_ids:
+      - last_menses_start_date
+    base_date_fact: last_menses_start_date
+    duration:
+      amount: 12
+      unit: weeks
+    calendar_profile: week_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 119(2)
+    explanation_template: The intervention is non-punishable under art. 119(2) only if it is performed within twelve weeks from the start of the last menstrual period.
+
+  - id: abortion_offense_prescription_3_years
+    title: Prescription for abortion offenses under art. 118 after three years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - abortion_offense_prescription_under_art_118
+    edge_case_prompt_ids:
+      - prescription_start_date
+    base_date_fact: prescription_start_date
+    duration:
+      amount: 3
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 118(4)
+    explanation_template: The criminal action for the abortion offenses listed in art. 118(1) and (3) prescribes after three years.
+
+  - id: honor_offense_action_prescription_4_years
+    title: Action prescription for offenses against honor after four years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - honor_offense_prescription_under_art_178
+    edge_case_prompt_ids:
+      - offense_date
+    base_date_fact: offense_date
+    duration:
+      amount: 4
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 178(1)
+    explanation_template: For offenses against honor, the criminal action prescribes after four years.
+
+  - id: honor_offense_private_complaint_3_months
+    title: Complaint window for offenses against honor after three months
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - honor_offense_prescription_under_art_178
+    edge_case_prompt_ids:
+      - knowledge_of_offender_date
+    base_date_fact: knowledge_of_offender_date
+    duration:
+      amount: 3
+      unit: months
+    calendar_profile: month_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 178(2)
+      - type: statute
+        citation: CP art. 31
+    explanation_template: In addition to the four-year action prescription, the private complaint itself must be filed within three months from knowledge of the offender.
+
+  - id: file_creditor_complaint_within_three_months
+    title: File the creditor complaint within three months after the loss certificate
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - creditor_complaint_after_loss_certificate
+    edge_case_prompt_ids:
+      - loss_certificate_delivery_date
+    base_date_fact: loss_certificate_delivery_date
+    duration:
+      amount: 3
+      unit: months
+    calendar_profile: month_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 165(2)
+    explanation_template: The creditor complaint must be brought within three months from the date on which the loss certificate is delivered.
+
+  - id: contravention_action_and_penalty_prescription_3_years
+    title: Action and penalty prescription for contraventions after three years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - contravention_prescription_under_art_109
+    edge_case_prompt_ids:
+      - prescription_start_date
+    base_date_fact: prescription_start_date
+    duration:
+      amount: 3
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 109
+    explanation_template: For contraventions, both the criminal action and the penalty prescribe after three years.
+
+  - id: no_penalty_after_thirty_years_from_death_or_absence
+    title: No penalty after thirty years from death or declaration of absence
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - defamation_of_deceased_under_art_175
+    edge_case_prompt_ids:
+      - death_or_absence_date
+    base_date_fact: death_or_absence_date
+    duration:
+      amount: 30
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 175(2)
+    explanation_template: No penalty may be imposed if more than thirty years have passed since the death or declaration of absence.
+
+  - id: initial_art_59_measure_cap_5_years
+    title: Initial duration cap for an art. 59 measure after five years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - art_59_measure_duration_cap
+    edge_case_prompt_ids:
+      - institutional_measure_start_date
+    base_date_fact: institutional_measure_start_date
+    duration:
+      amount: 5
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 59(4)
+    explanation_template: An institutional therapeutic measure under art. 59 should in principle not exceed five years from the start of execution.
+
+  - id: art_59_extension_by_up_to_5_years
+    title: Extension of an art. 59 measure by up to five years
+    deadline_kind: formula
+    legal_case_ids:
+      - art_59_measure_duration_cap
+    edge_case_prompt_ids:
+      - institutional_measure_start_date
+      - selected_measure_extension_years
+    base_date_fact: institutional_measure_start_date
+    formula:
+      type: initial_duration_plus_selected_extension
+      initial_duration:
+        amount: 5
+        unit: years
+      selected_duration_source_fact: selected_measure_extension_years
+      selected_duration_unit: years
+      selected_duration_max:
+        amount: 5
+        unit: years
+    calendar_profile: formula_duration
+    sources:
+      - type: statute
+        citation: CP art. 59(4)
+    explanation_template: If the court extends an art. 59 measure, each extension may add up to five years beyond the initial five-year term.
+
+  - id: initial_art_60_measure_cap_3_years
+    title: Initial duration cap for an art. 60 measure after three years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - art_60_measure_duration_cap
+    edge_case_prompt_ids:
+      - institutional_measure_start_date
+    base_date_fact: institutional_measure_start_date
+    duration:
+      amount: 3
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 60(4)
+    explanation_template: An institutional treatment for addictions under art. 60 should in principle not exceed three years from the start of execution.
+
+  - id: art_60_single_extension_by_1_year
+    title: Single extension of an art. 60 measure by one year
+    deadline_kind: formula
+    legal_case_ids:
+      - art_60_measure_duration_cap
+    edge_case_prompt_ids:
+      - institutional_measure_start_date
+      - selected_measure_extension_years
+    base_date_fact: institutional_measure_start_date
+    formula:
+      type: initial_duration_plus_selected_extension
+      initial_duration:
+        amount: 3
+        unit: years
+      selected_duration_source_fact: selected_measure_extension_years
+      selected_duration_unit: years
+      selected_duration_max:
+        amount: 1
+        unit: years
+    calendar_profile: formula_duration
+    sources:
+      - type: statute
+        citation: CP art. 60(4)
+    explanation_template: If the court prolongs an art. 60 measure, the extension may be granted only once and only by up to one year.
+
+  - id: art_61_measure_cap_4_years
+    title: Maximum duration of an art. 61 measure after four years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - art_61_measure_duration_cap
+    edge_case_prompt_ids:
+      - institutional_measure_start_date
+    base_date_fact: institutional_measure_start_date
+    duration:
+      amount: 4
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 61(4)
+    explanation_template: A young-adult measure under art. 61 should in principle not exceed four years from the start of execution.
+
+  - id: art_61_measure_must_end_by_age_30
+    title: Art. 61 measure must end by the person's 30th birthday
+    deadline_kind: event_date
+    legal_case_ids:
+      - art_61_measure_duration_cap
+    edge_case_prompt_ids:
+      - age_30_birthday
+    base_date_fact: age_30_birthday
+    calendar_profile: event_cutoff
+    sources:
+      - type: statute
+        citation: CP art. 61(4)
+    explanation_template: Whatever the other limits, the art. 61 measure must be lifted no later than the person's 30th birthday.
+
+  - id: internment_release_probation_2_to_5_years
+    title: Probation after release from internment for two to five years
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - conditional_release_from_internment_under_art_64a
+    edge_case_prompt_ids:
+      - release_date
+      - internment_probation_years
+    base_date_fact: release_date
+    selected_duration_fact: internment_probation_years
+    duration_range:
+      minimum: 2
+      maximum: 5
+      unit: years
+    calendar_profile: selected_year_window
+    sources:
+      - type: statute
+        citation: CP art. 64a(1)-(2)
+    explanation_template: Conditional release from internment carries a probation period of two to five years, and the judge may prolong it by the same range each time.
+
+  - id: preventive_sureties_detention_cap_2_months
+    title: Detention for failure to provide sureties capped at two months
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - preventive_sureties_under_art_66
+    edge_case_prompt_ids:
+      - surety_detention_start_date
+    base_date_fact: surety_detention_start_date
+    duration:
+      amount: 2
+      unit: months
+    calendar_profile: month_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 66(2)
+    explanation_template: If detention is ordered because the person refuses or fails to provide the required sureties, that detention cannot exceed two months.
+
+  - id: preventive_surety_forfeiture_window_2_years
+    title: Sureties are forfeited if the offense is committed within two years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - preventive_sureties_under_art_66
+    edge_case_prompt_ids:
+      - security_furnished_date
+    base_date_fact: security_furnished_date
+    duration:
+      amount: 2
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 66(3)
+    explanation_template: If the person commits the threatened offense within two years from furnishing the sureties, the sureties are forfeited to the state.
+
+  - id: mandatory_expulsion_selected_duration_5_to_15_years
+    title: Mandatory expulsion for the selected duration of five to fifteen years
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - mandatory_expulsion_under_art_66a
+    edge_case_prompt_ids:
+      - departure_from_switzerland_date
+      - selected_expulsion_years
+    base_date_fact: departure_from_switzerland_date
+    selected_duration_fact: selected_expulsion_years
+    duration_range:
+      minimum: 5
+      maximum: 15
+      unit: years
+    calendar_profile: selected_year_window
+    sources:
+      - type: statute
+        citation: CP art. 66a(1)
+      - type: statute
+        citation: CP art. 66c(5)
+    explanation_template: Mandatory expulsion lasts for the selected period between five and fifteen years, counted from the day the person leaves Switzerland.
+
+  - id: discretionary_expulsion_selected_duration_3_to_15_years
+    title: Discretionary expulsion for the selected duration of three to fifteen years
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - discretionary_expulsion_under_art_66abis
+    edge_case_prompt_ids:
+      - departure_from_switzerland_date
+      - selected_expulsion_years
+    base_date_fact: departure_from_switzerland_date
+    selected_duration_fact: selected_expulsion_years
+    duration_range:
+      minimum: 3
+      maximum: 15
+      unit: years
+    calendar_profile: selected_year_window
+    sources:
+      - type: statute
+        citation: CP art. 66abis
+      - type: statute
+        citation: CP art. 66c(5)
+    explanation_template: Discretionary expulsion lasts for the selected period between three and fifteen years, counted from the day the person leaves Switzerland.
+
+  - id: repeat_expulsion_duration_20_years
+    title: Repeat expulsion for twenty years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - repeat_expulsion_under_art_66b
+    edge_case_prompt_ids:
+      - departure_from_switzerland_date
+    base_date_fact: departure_from_switzerland_date
+    duration:
+      amount: 20
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: expulsion_regime
+          eq: repeat
+    sources:
+      - type: statute
+        citation: CP art. 66b(1)
+      - type: statute
+        citation: CP art. 66c(5)
+    explanation_template: A repeat expulsion under art. 66b(1) lasts twenty years from the day the person leaves Switzerland.
+
+  - id: repeat_expulsion_may_be_lifetime
+    title: Repeat expulsion may be lifetime
+    deadline_kind: open_ended
+    legal_case_ids:
+      - repeat_expulsion_under_art_66b
+    edge_case_prompt_ids:
+      - departure_from_switzerland_date
+    base_date_fact: departure_from_switzerland_date
+    calendar_profile: no_end_date
+    applies_if:
+      all:
+        - fact: expulsion_regime
+          eq: repeat_lifetime
+    sources:
+      - type: statute
+        citation: CP art. 66b(2)
+      - type: statute
+        citation: CP art. 66c(5)
+    explanation_template: If the new act was committed while the first expulsion was still in force, the repeat expulsion may be ordered for life.
+
+  - id: standard_activity_ban_selected_duration
+    title: Standard activity ban for the selected duration
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - activity_ban_under_art_67
+    edge_case_prompt_ids:
+      - ban_effective_date
+      - selected_activity_ban_months
+    base_date_fact: ban_effective_date
+    selected_duration_fact: selected_activity_ban_months
+    duration_range:
+      minimum: 6
+      maximum: 60
+      unit: months
+    calendar_profile: selected_month_window
+    applies_if:
+      all:
+        - fact: activity_ban_regime
+          eq: standard
+    sources:
+      - type: statute
+        citation: CP art. 67(1)
+      - type: statute
+        citation: CP art. 67c(1)-(3)
+    explanation_template: A standard professional or organized-activity ban runs for the selected duration between six months and five years from its effective date.
+
+  - id: vulnerable_person_activity_ban_selected_duration
+    title: Activity ban involving minors or vulnerable persons for the selected duration
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - activity_ban_under_art_67
+    edge_case_prompt_ids:
+      - ban_effective_date
+      - selected_activity_ban_months
+    base_date_fact: ban_effective_date
+    selected_duration_fact: selected_activity_ban_months
+    duration_range:
+      minimum: 12
+      maximum: 120
+      unit: months
+    calendar_profile: selected_month_window
+    applies_if:
+      all:
+        - fact: activity_ban_regime
+          eq: vulnerable_person
+    sources:
+      - type: statute
+        citation: CP art. 67(2)
+      - type: statute
+        citation: CP art. 67c(1)-(3)
+    explanation_template: When the ban concerns activities involving minors or other vulnerable persons, the court may set it for one to ten years from its effective date.
+
+  - id: activity_ban_extension_5_years_at_a_time
+    title: Activity ban may be extended by up to five years at a time
+    deadline_kind: formula
+    legal_case_ids:
+      - activity_ban_under_art_67
+    edge_case_prompt_ids:
+      - ban_effective_date
+      - ban_original_duration_months
+    base_date_fact: ban_effective_date
+    formula:
+      type: original_duration_plus_extension_cap
+      original_duration_source_fact: ban_original_duration_months
+      original_duration_unit: months
+      extension_cap:
+        amount: 60
+        unit: months
+    calendar_profile: formula_duration
+    applies_if:
+      all:
+        - fact: activity_ban_regime
+          eq: vulnerable_person
+    sources:
+      - type: statute
+        citation: CP art. 67(2bis)
+    explanation_template: A time-limited ban under art. 67(2) may be prolonged by up to five years at a time if that is still necessary to prevent similar offenses.
+
+  - id: activity_ban_request_after_2_years
+    title: Request lifting or limitation of a standard activity ban after two years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - activity_ban_under_art_67
+    edge_case_prompt_ids:
+      - ban_effective_date
+    base_date_fact: ban_effective_date
+    duration:
+      amount: 2
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: activity_ban_regime
+          eq: standard
+    sources:
+      - type: statute
+        citation: CP art. 67c(5)(a)
+    explanation_template: For an activity ban under art. 67(1), the person may ask the authority to lift or limit the ban after at least two years of execution.
+
+  - id: limited_activity_ban_request_after_half_duration_min_3_years
+    title: Request lifting of a limited vulnerable-person activity ban after half the term, but not before three years
+    deadline_kind: formula
+    legal_case_ids:
+      - activity_ban_under_art_67
+    edge_case_prompt_ids:
+      - ban_effective_date
+      - ban_original_duration_months
+    base_date_fact: ban_effective_date
+    formula:
+      type: max_of_half_duration_and_floor
+      duration_source_fact: ban_original_duration_months
+      source_unit: months
+      fraction: 0.5
+      floor:
+        amount: 36
+        unit: months
+    calendar_profile: formula_duration
+    applies_if:
+      all:
+        - fact: activity_ban_regime
+          eq: vulnerable_person
+    sources:
+      - type: statute
+        citation: CP art. 67c(5)(b)
+    explanation_template: For a time-limited art. 67(2) ban, the person may apply after half of the ban has run, but never before three years of execution.
+
+  - id: lifetime_activity_ban_request_after_10_years
+    title: Request lifting of a lifetime activity ban after ten years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - activity_ban_under_art_67
+    edge_case_prompt_ids:
+      - ban_effective_date
+    base_date_fact: ban_effective_date
+    duration:
+      amount: 10
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: activity_ban_regime
+          eq: lifetime
+    sources:
+      - type: statute
+        citation: CP art. 67c(5)(d)
+    explanation_template: For a lifetime ban under art. 67(2bis), the person may ask for lifting or limitation after at least ten years of execution.
+
+  - id: contact_ban_selected_duration_up_to_5_years
+    title: Contact or geographic ban for the selected duration up to five years
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - contact_or_geographic_ban_under_art_67b
+    edge_case_prompt_ids:
+      - ban_effective_date
+      - selected_contact_ban_months
+    base_date_fact: ban_effective_date
+    selected_duration_fact: selected_contact_ban_months
+    duration_range:
+      minimum: 1
+      maximum: 60
+      unit: months
+    calendar_profile: selected_month_window
+    sources:
+      - type: statute
+        citation: CP art. 67b(1)
+      - type: statute
+        citation: CP art. 67c(1)-(3)
+    explanation_template: A contact or geographic ban may be ordered for the selected duration up to five years from its effective date.
+
+  - id: contact_ban_extension_5_years_at_a_time
+    title: Contact or geographic ban may be extended by up to five years at a time
+    deadline_kind: formula
+    legal_case_ids:
+      - contact_or_geographic_ban_under_art_67b
+    edge_case_prompt_ids:
+      - ban_effective_date
+      - ban_original_duration_months
+      - contact_ban_extension_eligible
+    base_date_fact: ban_effective_date
+    formula:
+      type: original_duration_plus_extension_cap
+      original_duration_source_fact: ban_original_duration_months
+      original_duration_unit: months
+      extension_cap:
+        amount: 60
+        unit: months
+    calendar_profile: formula_duration
+    applies_if:
+      all:
+        - fact: contact_ban_extension_eligible
+          eq: true
+    sources:
+      - type: statute
+        citation: CP art. 67b(5)
+    explanation_template: If the ban protects a minor or another particularly vulnerable person, it may be prolonged by up to five years at a time.
+
+  - id: contact_ban_request_after_2_years
+    title: Request lifting or limitation of a contact or geographic ban after two years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - contact_or_geographic_ban_under_art_67b
+    edge_case_prompt_ids:
+      - ban_effective_date
+    base_date_fact: ban_effective_date
+    duration:
+      amount: 2
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 67c(5)(a)
+    explanation_template: For a contact or geographic ban under art. 67b, the person may ask the authority to lift or limit the ban after at least two years of execution.
+
+  - id: driving_ban_selected_duration_1_month_to_5_years
+    title: Driving ban for the selected duration of one month to five years
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - driving_ban_under_art_67e
+    edge_case_prompt_ids:
+      - ban_effective_date
+      - selected_driving_ban_months
+    base_date_fact: ban_effective_date
+    selected_duration_fact: selected_driving_ban_months
+    duration_range:
+      minimum: 1
+      maximum: 60
+      unit: months
+    calendar_profile: selected_month_window
+    sources:
+      - type: statute
+        citation: CP art. 67e
+    explanation_template: A driving ban under art. 67e runs for the selected duration between one month and five years from its effective date.
+
+  - id: community_service_completion_within_2_years
+    title: Complete community service within two years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - community_service_under_art_79a
+    edge_case_prompt_ids:
+      - community_service_order_date
+      - community_service_is_fine_case
+    base_date_fact: community_service_order_date
+    duration:
+      amount: 2
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: community_service_is_fine_case
+          eq: false
+    sources:
+      - type: statute
+        citation: CP art. 79a(5)
+    explanation_template: Community service must be completed within the period fixed by the authority, which may not exceed two years.
+
+  - id: community_service_completion_for_fine_within_1_year
+    title: Complete community service based on a fine within one year
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - community_service_under_art_79a
+    edge_case_prompt_ids:
+      - community_service_order_date
+      - community_service_is_fine_case
+    base_date_fact: community_service_order_date
+    duration:
+      amount: 1
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: community_service_is_fine_case
+          eq: true
+    sources:
+      - type: statute
+        citation: CP art. 79a(5)
+    explanation_template: When community service replaces a fine, the execution period fixed by the authority may not exceed one year.
+
+  - id: electronic_monitoring_sentence_execution_range
+    title: Electronic monitoring for sentence execution or substitute imprisonment
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - electronic_monitoring_under_art_79b
+    edge_case_prompt_ids:
+      - electronic_monitoring_order_date
+      - selected_electronic_monitoring_months
+    base_date_fact: electronic_monitoring_order_date
+    selected_duration_fact: selected_electronic_monitoring_months
+    duration_range:
+      minimum: 1
+      maximum: 12
+      unit: months
+    calendar_profile: selected_month_window
+    applies_if:
+      all:
+        - fact: electronic_monitoring_mode
+          eq: sentence_execution
+    sources:
+      - type: statute
+        citation: CP art. 79b(1)(a)
+    notes:
+      - The statute allows a floor of 20 days, so very short terms may need day-level handling in a later version.
+    explanation_template: Electronic monitoring may be ordered for execution of a prison sentence or substitute imprisonment for a term that falls between the statutory minimum and twelve months.
+
+  - id: electronic_monitoring_external_work_range
+    title: Electronic monitoring in place of external work for three to twelve months
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - electronic_monitoring_under_art_79b
+    edge_case_prompt_ids:
+      - electronic_monitoring_order_date
+      - selected_electronic_monitoring_months
+    base_date_fact: electronic_monitoring_order_date
+    selected_duration_fact: selected_electronic_monitoring_months
+    duration_range:
+      minimum: 3
+      maximum: 12
+      unit: months
+    calendar_profile: selected_month_window
+    applies_if:
+      all:
+        - fact: electronic_monitoring_mode
+          eq: external_work_replacement
+    sources:
+      - type: statute
+        citation: CP art. 79b(1)(b)
+    explanation_template: When electronic monitoring replaces external work or work-and-lodging, it may run for three to twelve months.
+
+  - id: art_59_reintegration_cap_5_years
+    title: Reintegration after breach capped at five years for art. 59 measures
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - measure_release_breach_art_59_under_art_62a
+    edge_case_prompt_ids:
+      - measure_reintegration_order_date
+    base_date_fact: measure_reintegration_order_date
+    duration:
+      amount: 5
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 62a(4)
+    explanation_template: If reintegration is ordered after breach of probation following release from an art. 59 measure, the reintegration may not exceed five years.
+
+  - id: art_59_probation_extension_after_measure_breach
+    title: Probation extension after breach for an art. 59 release of one to five years
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - measure_release_breach_art_59_under_art_62a
+    edge_case_prompt_ids:
+      - measure_reintegration_order_date
+      - selected_measure_probation_extension_years
+    base_date_fact: measure_reintegration_order_date
+    selected_duration_fact: selected_measure_probation_extension_years
+    duration_range:
+      minimum: 1
+      maximum: 5
+      unit: years
+    calendar_profile: selected_year_window
+    sources:
+      - type: statute
+        citation: CP art. 62a(5)(d)
+    explanation_template: If the judge does not order reintegration or a new measure after the breach, the probation period for an art. 59 release may be prolonged by one to five years.
+
+  - id: arts_60_61_reintegration_cap_2_years
+    title: Reintegration after breach capped at two years for arts. 60 and 61 measures
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - measure_release_breach_arts_60_61_under_art_62a
+    edge_case_prompt_ids:
+      - measure_reintegration_order_date
+    base_date_fact: measure_reintegration_order_date
+    duration:
+      amount: 2
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 62a(4)
+    explanation_template: If reintegration is ordered after breach of probation following release from an art. 60 or 61 measure, the reintegration may not exceed two years.
+
+  - id: arts_60_61_probation_extension_after_measure_breach
+    title: Probation extension after breach for arts. 60 and 61 releases of one to three years
+    deadline_kind: variable_duration
+    legal_case_ids:
+      - measure_release_breach_arts_60_61_under_art_62a
+    edge_case_prompt_ids:
+      - measure_reintegration_order_date
+      - selected_measure_probation_extension_years
+    base_date_fact: measure_reintegration_order_date
+    selected_duration_fact: selected_measure_probation_extension_years
+    duration_range:
+      minimum: 1
+      maximum: 3
+      unit: years
+    calendar_profile: selected_year_window
+    sources:
+      - type: statute
+        citation: CP art. 62a(5)(d)
+    explanation_template: If the judge does not order reintegration or a new measure after the breach, the probation period for a release under art. 60 or 61 may be prolonged by one to three years.
+
+  - id: temporary_institutional_treatment_cap_2_months
+    title: Temporary institutional treatment capped at two months
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - temporary_institutionalization_for_ambulatory_treatment_under_art_63
+    edge_case_prompt_ids:
+      - temporary_institutional_treatment_start_date
+    base_date_fact: temporary_institutional_treatment_start_date
+    duration:
+      amount: 2
+      unit: months
+    calendar_profile: month_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 63(3)
+    explanation_template: A temporary institutional placement ordered to transition into ambulatory treatment may not exceed two months in total.
+
+  - id: ambulatory_treatment_initial_cap_5_years
+    title: Initial ambulatory treatment cap after five years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - ambulatory_treatment_duration_under_art_63
+    edge_case_prompt_ids:
+      - ambulatory_treatment_start_date
+    base_date_fact: ambulatory_treatment_start_date
+    duration:
+      amount: 5
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 63(4)
+    explanation_template: Ambulatory treatment should in principle not exceed five years from the start of treatment.
+
+  - id: ambulatory_treatment_extension_1_to_5_years
+    title: Ambulatory treatment may be prolonged by one to five years at a time
+    deadline_kind: formula
+    legal_case_ids:
+      - ambulatory_treatment_duration_under_art_63
+    edge_case_prompt_ids:
+      - ambulatory_treatment_start_date
+      - selected_ambulatory_extension_years
+    base_date_fact: ambulatory_treatment_start_date
+    formula:
+      type: initial_duration_plus_selected_extension
+      initial_duration:
+        amount: 5
+        unit: years
+      selected_duration_source_fact: selected_ambulatory_extension_years
+      selected_duration_unit: years
+      selected_duration_max:
+        amount: 5
+        unit: years
+    calendar_profile: formula_duration
+    sources:
+      - type: statute
+        citation: CP art. 63(4)
+    explanation_template: If continued ambulatory treatment remains necessary, the court may prolong it by one to five years at a time beyond the initial five-year period.
+
+  - id: confiscation_prescription_7_years
+    title: The right to order confiscation prescribes after seven years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - confiscation_prescription_under_art_70
+    edge_case_prompt_ids:
+      - prescription_start_date
+    base_date_fact: prescription_start_date
+    duration:
+      amount: 7
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 70(3)
+    notes:
+      - If the predicate offense is subject to a longer prescription period, that longer period applies instead.
+    explanation_template: The right to order confiscation prescribes after seven years unless the underlying offense has a longer prescription period.
+
+  - id: third_party_claims_expire_5_years_after_notice
+    title: Third-party claims expire five years after the official notice
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - third_party_claims_after_confiscation_notice_under_art_70
+    edge_case_prompt_ids:
+      - official_notice_date
+    base_date_fact: official_notice_date
+    duration:
+      amount: 5
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 70(4)
+    explanation_template: Claims by injured persons or third parties against confiscated assets expire five years after the official notice of confiscation.
+
+  - id: foreign_state_title_action_prescription_2_years
+    title: Criminal action under arts. 296 and 297 prescribes after two years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - foreign_state_title_prescription_under_art_302
+    edge_case_prompt_ids:
+      - prescription_start_date
+    base_date_fact: prescription_start_date
+    duration:
+      amount: 2
+      unit: years
+    calendar_profile: year_anniversary
+    sources:
+      - type: statute
+        citation: CP art. 302(3)
+    explanation_template: For the offenses covered by arts. 296 and 297, the criminal action prescribes after two years.
+
+calendar_profiles:
+  - id: month_anniversary
+    title: Calendar-month anniversary
+    counting:
+      unit: months
+      method: calendar_anniversary
+      reference_rule: CP art. 110(6)
+
+  - id: selected_month_window
+    title: Selected number of calendar months from the base date
+    counting:
+      unit: months
+      method: selected_calendar_anniversary
+      reference_rule: CP art. 110(6)
+
+  - id: selected_year_window
+    title: Selected number of calendar years from the base date
+    counting:
+      unit: years
+      method: selected_calendar_anniversary
+      reference_rule: CP art. 110(6)
+
+  - id: year_anniversary
+    title: Calendar-year anniversary
+    counting:
+      unit: years
+      method: calendar_anniversary
+      reference_rule: CP art. 110(6)
+
+  - id: formula_duration
+    title: Formula-based duration from the base date
+    counting:
+      unit: derived
+      method: formula_based_duration
+      reference_rule: CP art. 110(6)
+
+  - id: week_anniversary
+    title: Fixed number of weeks from the base date
+    counting:
+      unit: weeks
+      method: fixed_day_count
+
+  - id: event_cutoff
+    title: Cutoff tied to an external event
+    counting:
+      unit: event
+      method: event_cutoff
+
+  - id: immediate_deadline
+    title: Immediate deadline
+    counting:
+      unit: immediate
+      method: same_day
+
+  - id: no_end_date
+    title: No fixed end date
+    counting:
+      unit: none
+      method: open_ended
+
+  - id: yearly_review
+    title: Review at least once per year
+    counting:
+      unit: years
+      method: recurring_review
+      interval: 1
+
+  - id: first_after_two_years_then_yearly
+    title: First review after two years, then yearly
+    counting:
+      unit: years
+      method: mixed_review
+      first_interval: 2
+      recurring_interval: 1
+
+  - id: before_start_then_biennial
+    title: Review before the start event, then every two years
+    counting:
+      unit: years
+      method: event_then_recurring_review
+      recurring_interval: 2
+
+  - id: sentence_fraction_threshold
+    title: Date on which a statutory fraction of the sentence has been served
+    counting:
+      unit: days
+      method: sentence_fraction
+
+  - id: remaining_sentence_capped
+    title: Remaining sentence with statutory minimum and maximum
+    counting:
+      unit: days
+      method: capped_remaining_duration
+
+  - id: extension_from_order_date
+    title: Extension counted from the extension order date
+    counting:
+      unit: years
+      method: extension_from_order
+
+  - id: probation_end_plus_years
+    title: End of probation plus a fixed number of years
+    counting:
+      unit: years
+      method: original_period_then_extension
+
+  - id: statutory_service_threshold
+    title: Earliest date derived from statutory service thresholds
+    counting:
+      unit: mixed
+      method: statutory_thresholds

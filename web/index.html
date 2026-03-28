@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Delais Quiz Prototype</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b5d4b'/%3E%3Cpath d='M18 17h16c8.837 0 16 7.163 16 16s-7.163 16-16 16H18V17zm12 9h-4v14h4c3.866 0 7-3.134 7-7s-3.134-7-7-7z' fill='%23fffaf1'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <aside class="sidebar">
+        <div class="sidebar-card hero-card">
+          <p class="eyebrow">Swiss deadline calculator</p>
+          <h1>Typeform-style legal intake, driven by YAML.</h1>
+          <p class="hero-copy">
+            One question at a time, with branching based on the encoded rule graph.
+          </p>
+          <div id="source-meta" class="source-meta"></div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="section-head">
+            <h2>Progress</h2>
+            <span id="progress-count" class="muted-pill">0 / 0</span>
+          </div>
+          <div class="progress-rail">
+            <div id="progress-bar" class="progress-fill"></div>
+          </div>
+          <p id="progress-label" class="section-copy">
+            Loading the rule graph...
+          </p>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="section-head">
+            <h2>Path so far</h2>
+            <span id="path-count" class="muted-pill">0 answers</span>
+          </div>
+          <div id="answer-summary" class="summary-list">
+            <p class="empty-copy">Answers will appear here as the path narrows.</p>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="section-head">
+            <h2>Likely paths</h2>
+          </div>
+          <div id="case-summary" class="tag-list">
+            <span class="tag subdued">Choose a timing problem to begin.</span>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="section-head">
+            <h2>Scope notes</h2>
+          </div>
+          <ul id="scope-notes" class="scope-list"></ul>
+        </div>
+      </aside>
+
+      <main class="main-stage">
+        <div id="app" class="app-stage"></div>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
