@@ -480,7 +480,9 @@ prompts:
     show_if:
       all:
         - fact: trigger_type
-          eq: ordinary_conditional_release
+          in:
+            - ordinary_conditional_release
+            - internment_review
 
   - id: total_sentence_days
     type: number
@@ -489,7 +491,9 @@ prompts:
     show_if:
       all:
         - fact: trigger_type
-          eq: ordinary_conditional_release
+          in:
+            - ordinary_conditional_release
+            - internment_review
 
   - id: is_life_sentence
     type: boolean
@@ -498,7 +502,9 @@ prompts:
     show_if:
       all:
         - fact: trigger_type
-          eq: ordinary_conditional_release
+          in:
+            - ordinary_conditional_release
+            - internment_review
 
   - id: extraordinary_circumstances
     type: boolean
@@ -1152,6 +1158,23 @@ legal_cases:
     candidate_deadline_ids:
       - review_conditional_release_from_internment
       - review_therapeutic_measure_for_internment_every_two_years
+
+  - id: pre_internment_sentence_release_under_art_64
+    title: Earliest release from the prison term preceding internment under art. 64(3) CP
+    trigger_types:
+      - internment_review
+    classification_prompt_ids:
+      - measure_kind
+      - sentence_start_date
+      - total_sentence_days
+      - is_life_sentence
+    case_filter:
+      all:
+        - fact: measure_kind
+          eq: internment
+    candidate_deadline_ids:
+      - earliest_pre_internment_release_after_two_thirds_of_sentence
+      - earliest_pre_internment_release_after_fifteen_years
 
   - id: life_internment_review_under_art_64c
     title: Life-internment review under art. 64c CP
@@ -1868,6 +1891,55 @@ candidate_deadlines:
       - type: statute
         citation: CP art. 64b(1)(b)
     explanation_template: The authority must review before internment begins, and then at least every two years, whether an institutional therapeutic measure should be requested.
+
+  - id: earliest_pre_internment_release_after_two_thirds_of_sentence
+    title: Earliest release from the prison term preceding internment after two thirds of the sentence
+    deadline_kind: formula
+    legal_case_ids:
+      - pre_internment_sentence_release_under_art_64
+    edge_case_prompt_ids:
+      - sentence_start_date
+      - total_sentence_days
+      - is_life_sentence
+    base_date_fact: sentence_start_date
+    formula:
+      type: served_fraction_with_floor
+      served_fraction: 0.6666666667
+      duration_source_fact: total_sentence_days
+      minimum:
+        amount: 0
+        unit: days
+    calendar_profile: sentence_fraction_threshold
+    applies_if:
+      all:
+        - fact: is_life_sentence
+          eq: false
+    sources:
+      - type: statute
+        citation: CP art. 64(3)
+    explanation_template: Before internment begins, the prison term that precedes it may be conditionally released at the earliest once two thirds of the sentence have been served.
+
+  - id: earliest_pre_internment_release_after_fifteen_years
+    title: Earliest release from a life sentence preceding internment after fifteen years
+    deadline_kind: fixed_duration
+    legal_case_ids:
+      - pre_internment_sentence_release_under_art_64
+    edge_case_prompt_ids:
+      - sentence_start_date
+      - is_life_sentence
+    base_date_fact: sentence_start_date
+    duration:
+      amount: 15
+      unit: years
+    calendar_profile: year_anniversary
+    applies_if:
+      all:
+        - fact: is_life_sentence
+          eq: true
+    sources:
+      - type: statute
+        citation: CP art. 64(3)
+    explanation_template: If the prison term preceding internment is a life sentence, conditional release before internment may occur at the earliest after fifteen years.
 
   - id: earliest_life_internment_reassessment_point
     title: Earliest reassessment point for life internment
